@@ -120,7 +120,6 @@ import js.html.CanvasRenderingContext2D;
 		__strokePadding = 0;
 		__positionX = 0;
 		__positionY = 0;
-		__usedShaderBuffers = new List<ShaderBuffer>();
 		__width = 0;
 		__height = 0;
 
@@ -400,6 +399,8 @@ import js.html.CanvasRenderingContext2D;
 		if (shader != null)
 		{
 			#if lime
+			if (__usedShaderBuffers == null) __usedShaderBuffers = new List<ShaderBuffer>();
+
 			var shaderBuffer = shaderBufferPool.get();
 			__usedShaderBuffers.add(shaderBuffer);
 			shaderBuffer.update(cast shader);
@@ -417,13 +418,17 @@ import js.html.CanvasRenderingContext2D;
 	public function clear():Void
 	{
 		#if lime
-		for (shaderBuffer in __usedShaderBuffers)
+		if (__usedShaderBuffers != null)
 		{
-			shaderBufferPool.release(shaderBuffer);
+			for (shaderBuffer in __usedShaderBuffers)
+			{
+				shaderBufferPool.release(shaderBuffer);
+			}
+
+			__usedShaderBuffers.clear();
 		}
 		#end
 
-		__usedShaderBuffers.clear();
 		__commands.clear();
 		__strokePadding = 0;
 
