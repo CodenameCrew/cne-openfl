@@ -160,7 +160,6 @@ class Application #if lime extends LimeApplication #end
 	}
 	#end
 
-	#if (lime >= "8.1.0")
 	@:noCompletion override private function __checkForAllWindowsClosed():Void
 	{
 		if (__windows.length > 0)
@@ -208,5 +207,4 @@ class Application #if lime extends LimeApplication #end
 		}
 		super.__onModuleExit(code);
 	}
-	#end
 }
