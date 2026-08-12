@@ -554,6 +554,8 @@ class GLSLSourceAssembler
 			}
 		}
 
+		extensions.set("GL_EXT_draw_buffers", "enable");
+
 		return extensions;
 	}
 
