@@ -15,9 +15,7 @@ import openfl.utils.BitmapDataUtil;
 import openfl.utils.ByteArray;
 import openfl.utils.GLSLSourceAssembler;
 import openfl.Lib;
-#if lime
 import lime.graphics.opengl.GL;
-#end
 
 /**
 	// TODO: Document GLSL Shaders
@@ -447,12 +445,10 @@ class Shader
 
 		__context.__bindGLArrayBuffer(null);
 
-		#if lime
 		if (__context.__context.type == OPENGL)
 		{
 			gl.disable(gl.TEXTURE_2D);
 		}
-		#end
 	}
 
 	@:noCompletion private function __enable():Void
@@ -479,12 +475,10 @@ class Shader
 			//if (textureCount == gl.MAX_TEXTURE_IMAGE_UNITS) break;
 		}
 
-		#if lime
 		if (__context.__context.type == OPENGL && textureCount > 0)
 		{
 			gl.enable(gl.TEXTURE_2D);
 		}
-		#end
 	}
 
 	@:noCompletion private function __resetParams():Void
@@ -992,9 +986,7 @@ class Shader
 					parameter.type = type;
 					parameter.value = cast defaultValue;
 					parameter.__arrayLength = arrayLength;
-					#if lime
 					if (arrayLength > 0) parameter.__uniformMatrix = new Float32Array(length);
-					#end
 					parameter.__isFloat = true;
 					parameter.__isUniform = isUniform;
 					parameter.__length = length;

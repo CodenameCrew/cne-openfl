@@ -17,10 +17,8 @@ import openfl.errors.IllegalOperationError;
 import openfl.utils.ByteArray;
 import openfl.utils.GLSLSourceAssembler;
 import openfl.Vector;
-#if lime
 import lime.graphics.opengl.GL;
 import lime.utils.BytePointer;
-#end
 
 @:access(openfl.display3D.Context3D)
 @:access(openfl.display.ShaderInput)
@@ -405,7 +403,6 @@ import lime.utils.BytePointer;
 	{
 		if (__format == GLSL) return;
 
-		#if lime
 		var gl = __context.gl;
 
 		__agalUniforms.clear();
@@ -504,7 +501,6 @@ import lime.utils.BytePointer;
 
 		__agalVertexUniformMap = new UniformMap(Lambda.array(vertexUniforms));
 		__agalFragmentUniformMap = new UniformMap(Lambda.array(fragmentUniforms));
-		#end
 	}
 
 	@:noCompletion private function __setPositionScale(positionScale:Float32Array):Void
@@ -914,9 +910,7 @@ import lime.utils.BytePointer;
 	public var regCount:Int;
 	public var isDirty:Bool;
 	public var context:Context3D;
-	#if lime
 	public var regDataPointer:BytePointer;
-	#end
 
 	public function new(context:Context3D)
 	{
@@ -924,14 +918,11 @@ import lime.utils.BytePointer;
 
 		isDirty = true;
 
-		#if lime
 		regDataPointer = new BytePointer();
-		#end
 	}
 
 	public function flush():Void
 	{
-		#if lime
 		#if (js && html5)
 		var gl = context.gl;
 		#else
@@ -973,7 +964,6 @@ import lime.utils.BytePointer;
 				gl.uniform4fv(location, regCount, __getUniformRegisters(index, regCount * 4));
 			#end
 		}
-		#end
 	}
 
 	#if (js && html5)
@@ -981,16 +971,11 @@ import lime.utils.BytePointer;
 	{
 		return regData.subarray(index, index + size);
 	}
-	#elseif lime
+	#else
 	@:noCompletion private inline function __getUniformRegisters(index:Int, size:Int):BytePointer
 	{
 		regDataPointer.set(regData, index * 4);
 		return regDataPointer;
-	}
-	#else
-	@:noCompletion private inline function __getUniformRegisters(index:Int, size:Int):Dynamic
-	{
-		return regData.subarray(index, index + size);
 	}
 	#end
 }
