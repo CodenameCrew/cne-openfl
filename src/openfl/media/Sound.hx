@@ -334,12 +334,12 @@ class Sound extends EventDispatcher
 		}
 		if (__pendingAudioSource != null)
 		{
-		    __pendingAudioSource.dispose();
+			__pendingAudioSource.dispose();
 			__pendingAudioSource = null;
 		}
 		if (__pendingSoundChannel != null)
 		{
-		    __pendingSoundChannel.stop();
+			__pendingSoundChannel.stop();
 			__pendingSoundChannel = null;
 		}
 		#end

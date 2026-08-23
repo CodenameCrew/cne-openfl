@@ -204,9 +204,8 @@ class NativeWindow extends EventDispatcher
 				fullscreen: false,
 				frameRate: app.window.stage.frameRate,
 				borderless: __initOptions.systemChrome == NONE,
-				context:
-				{
-					hardware:false
+				context: {
+					hardware: false
 				},
 				width: 400,
 				height: 228

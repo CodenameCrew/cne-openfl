@@ -1430,7 +1430,7 @@ class BitmapData implements IBitmapDrawable
 
 	/**
 		**BETA**
-		
+
 		Creates a new hardware-only BitmapData instance from a Stage3D context.
 		Only purpose is to be only rendered and not be readable.
 
@@ -3490,11 +3490,7 @@ class BitmapData implements IBitmapDrawable
 			color = 0;
 		}
 
-		if (allowFramebuffer
-			&& __texture != null
-			&& __texture.__glFramebuffer != null
-			&& __texture.__context != null
-			&& __texture.__context.gl != null)
+		if (allowFramebuffer && __texture != null && __texture.__glFramebuffer != null && __texture.__context != null && __texture.__context.gl != null)
 		{
 			var context = __texture.__context;
 
@@ -3565,11 +3561,9 @@ class BitmapData implements IBitmapDrawable
 		#end
 	}
 
-	@:noCompletion private function __fromBytes(bytes:ByteArray, rawAlpha:ByteArray = null, hardware:Bool = false):Bool
-	@:privateAccess
+	@:noCompletion private function __fromBytes(bytes:ByteArray, rawAlpha:ByteArray = null, hardware:Bool = false):Bool @:privateAccess
 	{
 		#if lime
-
 		#if (cpp && lime_cffi && !macro)
 		if (hardware)
 		{
@@ -3579,9 +3573,9 @@ class BitmapData implements IBitmapDrawable
 				var texture = context.createRectangleTexture(0, 0, BGRA, false);
 				context.__bindGLTexture2D(texture.__textureID);
 
-				var data = lime._internal.backend.native.NativeCFFI.lime_texture_load_bytes(bytes, TextureBase.__supportsBGRA ?
-					lime.graphics.PixelFormat.BGRA32 : lime.graphics.PixelFormat.RGBA32, rawAlpha, TextureBase.__textureInternalFormat,
-					TextureBase.__textureFormat);
+				var data = lime._internal.backend.native.NativeCFFI.lime_texture_load_bytes(bytes,
+					TextureBase.__supportsBGRA ? lime.graphics.PixelFormat.BGRA32 : lime.graphics.PixelFormat.RGBA32, rawAlpha,
+					TextureBase.__textureInternalFormat, TextureBase.__textureFormat);
 
 				context.__bindGLTexture2D(null);
 
@@ -3607,17 +3601,14 @@ class BitmapData implements IBitmapDrawable
 		if (hardware) toHardware();
 		return true;
 		#end
-
 		#else
 		return false;
 		#end
 	}
 
-	@:noCompletion private function __fromFile(path:String, hardware:Bool = false):Bool
-	@:privateAccess
+	@:noCompletion private function __fromFile(path:String, hardware:Bool = false):Bool @:privateAccess
 	{
 		#if lime
-
 		#if (cpp && lime_cffi && !macro)
 		if (hardware)
 		{
@@ -3627,9 +3618,9 @@ class BitmapData implements IBitmapDrawable
 				var texture = context.createRectangleTexture(0, 0, BGRA, false);
 				context.__bindGLTexture2D(texture.__textureID);
 
-				var data = lime._internal.backend.native.NativeCFFI.lime_texture_load_file(path, TextureBase.__supportsBGRA ?
-					lime.graphics.PixelFormat.BGRA32 : lime.graphics.PixelFormat.RGBA32, null, TextureBase.__textureInternalFormat,
-					TextureBase.__textureFormat);
+				var data = lime._internal.backend.native.NativeCFFI.lime_texture_load_file(path,
+					TextureBase.__supportsBGRA ? lime.graphics.PixelFormat.BGRA32 : lime.graphics.PixelFormat.RGBA32, null,
+					TextureBase.__textureInternalFormat, TextureBase.__textureFormat);
 
 				context.__bindGLTexture2D(null);
 
@@ -3654,7 +3645,6 @@ class BitmapData implements IBitmapDrawable
 
 		return true;
 		#end
-
 		#else
 		return false;
 		#end

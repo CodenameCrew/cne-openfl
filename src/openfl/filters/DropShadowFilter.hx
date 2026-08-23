@@ -64,6 +64,7 @@ import lime._internal.graphics.ImageDataUtil; // TODO
 @:final class DropShadowFilter extends BitmapFilter
 {
 	@:noCompletion private static var __hideShader:HideShader;
+
 	@:noCompletion private static inline function __getHideShader():HideShader
 	{
 		if (__hideShader == null) __hideShader = new HideShader();

@@ -43,8 +43,7 @@ class GLSLSourceAssembler
 	public static function getContextVersion():String
 	{
 		var dataVersion = __getContextVersion();
-		return dataVersion.versionProfile == null ? Std.string(dataVersion.versionNumber) :
-			dataVersion.versionNumber + " " + dataVersion.versionProfile;
+		return dataVersion.versionProfile == null ? Std.string(dataVersion.versionNumber) : dataVersion.versionNumber + " " + dataVersion.versionProfile;
 	}
 
 	/**
@@ -67,8 +66,7 @@ class GLSLSourceAssembler
 		var dataVersion = __getVersion(version);
 		__getCompatibleVersion(dataVersion);
 
-		return dataVersion.versionProfile == null ? Std.string(dataVersion.versionNumber) :
-			dataVersion.versionNumber + " " + dataVersion.versionProfile;
+		return dataVersion.versionProfile == null ? Std.string(dataVersion.versionNumber) : dataVersion.versionNumber + " " + dataVersion.versionProfile;
 	}
 
 	/**
@@ -338,8 +336,8 @@ class GLSLSourceAssembler
 		@param	useCompatibility	Whether to use a version conversion for finalizing.
 		@return	The finalized GLSL source.
 	**/
-	public function assembleSource(source:String, ?pragmas:Map<String, String>, ?extensions:Map<String, String>,
-			?version:String, isVertex:Bool, useCompatibility:Bool = true, precisionHint:ShaderPrecision = FULL):String
+	public function assembleSource(source:String, ?pragmas:Map<String, String>, ?extensions:Map<String, String>, ?version:String, isVertex:Bool,
+			useCompatibility:Bool = true, precisionHint:ShaderPrecision = FULL):String
 	{
 		if (version == null) version = getDefaultVersion();
 
@@ -392,7 +390,8 @@ class GLSLSourceAssembler
 
 			var texture2DKeyword:EReg = ~/\btexture2D\b/g;
 
-			if (texture2DKeyword.match(source)) {
+			if (texture2DKeyword.match(source))
+			{
 				var textureKeyword:EReg = ~/\btexture\b/g;
 
 				source = textureKeyword.replace(source, "textureRESERVED");
@@ -494,8 +493,10 @@ class GLSLSourceAssembler
 		}
 		#end
 
-		if (!isVertex && OpenGLRenderer.__complexBlendsSupported && versionNumber >= 150
-				&& (source == null || !(~/\blayout\s*\(blend_support_\w+\)\s+out\s*;/g).match(source)))
+		if (!isVertex
+			&& OpenGLRenderer.__complexBlendsSupported
+			&& versionNumber >= 150
+			&& (source == null || !(~/\blayout\s*\(blend_support_\w+\)\s+out\s*;/g).match(source)))
 		{
 			var behavior = extensions.get("GL_KHR_blend_equation_advanced");
 			if (behavior == "enable" || behavior == "require")
@@ -602,8 +603,7 @@ class GLSLSourceAssembler
 		}
 		#end
 
-		if (dataVersion.versionNumber > contextVersion.versionNumber)
-			dataVersion.versionNumber = contextVersion.versionNumber;
+		if (dataVersion.versionNumber > contextVersion.versionNumber) dataVersion.versionNumber = contextVersion.versionNumber;
 
 		if (isES)
 		{
@@ -627,8 +627,7 @@ class GLSLSourceAssembler
 			var isES = context == "WEBGL" || StringTools.endsWith(context, "ES");
 			var version = Std.int(Math.max(Math.round(Std.parseFloat(e.matched(0)) * 100), 100));
 
-			if (isES)
-				return version >= 300 ? {versionNumber: version, versionProfile: "es"} : {versionNumber: version, versionProfile: null};
+			if (isES) return version >= 300 ? {versionNumber: version, versionProfile: "es"} : {versionNumber: version, versionProfile: null};
 			else
 				return {versionNumber: version, versionProfile: null};
 		}
@@ -669,7 +668,12 @@ class GLSLSourceAssembler
 			return "";
 		});
 
-		return {source: source, versionNumber: versionNumber, versionProfile: versionProfile, extensions: extensions};
+		return {
+			source: source,
+			versionNumber: versionNumber,
+			versionProfile: versionProfile,
+			extensions: extensions
+		};
 	}
 
 	private static function __getVersion(version:String):GLSLDataVersion
@@ -717,8 +721,8 @@ class GLSLSourceAssembler
 
 	private static inline function __isVersionES(versionNumber:Int, ?versionProfile:String):Bool
 	{
-		return versionProfile == "es" || (versionProfile == null
-			&& (versionNumber == 100 || versionNumber == 300 || versionNumber == 310 || versionNumber == 320));
+		return versionProfile == "es"
+			|| (versionProfile == null && (versionNumber == 100 || versionNumber == 300 || versionNumber == 310 || versionNumber == 320));
 	}
 }
 

@@ -576,7 +576,8 @@ class Assets
 
 		@see [Working with bitmap assets](https://books.openfl.org/openfl-developers-guide/working-with-bitmaps/working-with-bitmap-assets.html)
 	**/
-	public static function loadBitmapData(id:String, useCache:Null<Bool> = true, ?allowHardwareTextures:Null<Bool>, ?allowCompressedTextures:Null<Bool>):Future<BitmapData>
+	public static function loadBitmapData(id:String, useCache:Null<Bool> = true, ?allowHardwareTextures:Null<Bool>,
+			?allowCompressedTextures:Null<Bool>):Future<BitmapData>
 	{
 		if (allowCompressedTextures == null) allowCompressedTextures = Assets.allowCompressedTextures;
 		if (allowHardwareTextures == null) allowHardwareTextures = Assets.allowHardwareTextures;

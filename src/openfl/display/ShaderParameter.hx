@@ -443,13 +443,13 @@ import openfl.display3D.Context3D;
 						case INT4:
 							gl.vertexAttrib4f(index, intValue[0], intValue[1], intValue[2], intValue[3]);
 						case INTV:
-							gl.vertexAttrib1fv(index, cast (intValue, Float32Array));
+							gl.vertexAttrib1fv(index, cast(intValue, Float32Array));
 						case INT2V:
-							gl.vertexAttrib2fv(index, cast (intValue, Float32Array));
+							gl.vertexAttrib2fv(index, cast(intValue, Float32Array));
 						case INT3V:
-							gl.vertexAttrib3fv(index, cast (intValue, Float32Array));
+							gl.vertexAttrib3fv(index, cast(intValue, Float32Array));
 						case INT4V:
-							gl.vertexAttrib4fv(index, cast (intValue, Float32Array));
+							gl.vertexAttrib4fv(index, cast(intValue, Float32Array));
 						default:
 					}
 				}

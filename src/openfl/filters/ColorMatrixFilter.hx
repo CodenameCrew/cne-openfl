@@ -56,6 +56,7 @@ import lime.math.RGBA;
 @:final class ColorMatrixFilter extends BitmapFilter
 {
 	@:noCompletion private static var __colorMatrixShader:ColorMatrixShader;
+
 	@:noCompletion private static inline function __getShader():ColorMatrixShader
 	{
 		if (__colorMatrixShader == null) __colorMatrixShader = new ColorMatrixShader();

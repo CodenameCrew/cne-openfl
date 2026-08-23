@@ -64,6 +64,7 @@ import lime._internal.graphics.ImageDataUtil; // TODO
 @:final class GlowFilter extends BitmapFilter
 {
 	@:noCompletion private static var __invertAlphaShader:InvertAlphaShader;
+
 	@:noCompletion private static inline function __getInvertAlphaShader():InvertAlphaShader
 	{
 		if (__invertAlphaShader == null) __invertAlphaShader = new InvertAlphaShader();
@@ -71,6 +72,7 @@ import lime._internal.graphics.ImageDataUtil; // TODO
 	}
 
 	@:noCompletion private static var __blurAlphaShader:BlurAlphaShader;
+
 	@:noCompletion private static inline function __getBlurAlphaShader():BlurAlphaShader
 	{
 		if (__blurAlphaShader == null) __blurAlphaShader = new BlurAlphaShader();
@@ -78,6 +80,7 @@ import lime._internal.graphics.ImageDataUtil; // TODO
 	}
 
 	@:noCompletion private static var __combineShader:CombineShader;
+
 	@:noCompletion private static inline function __getCombineShader():CombineShader
 	{
 		if (__combineShader == null) __combineShader = new CombineShader();
@@ -85,6 +88,7 @@ import lime._internal.graphics.ImageDataUtil; // TODO
 	}
 
 	@:noCompletion private static var __innerCombineShader:InnerCombineShader;
+
 	@:noCompletion private static inline function __getInnerCombineShader():InnerCombineShader
 	{
 		if (__innerCombineShader == null) __innerCombineShader = new InnerCombineShader();
@@ -92,6 +96,7 @@ import lime._internal.graphics.ImageDataUtil; // TODO
 	}
 
 	@:noCompletion private static var __combineKnockoutShader:CombineKnockoutShader;
+
 	@:noCompletion private static inline function __getCombineKnockoutShader():CombineKnockoutShader
 	{
 		if (__combineKnockoutShader == null) __combineKnockoutShader = new CombineKnockoutShader();
@@ -99,12 +104,12 @@ import lime._internal.graphics.ImageDataUtil; // TODO
 	}
 
 	@:noCompletion private static var __innerCombineKnockoutShader:InnerCombineKnockoutShader;
+
 	@:noCompletion private static inline function __getInnerCombineKnockoutShader():InnerCombineKnockoutShader
 	{
 		if (__innerCombineKnockoutShader == null) __innerCombineKnockoutShader = new InnerCombineKnockoutShader();
 		return __innerCombineKnockoutShader;
 	}
-
 
 	/**
 		The alpha transparency value for the color. Valid values are 0 to 1. For

@@ -388,7 +388,8 @@ class DisplayObjectRenderer extends EventDispatcher
 		var updated = false;
 
 		if (displayObject.cacheAsBitmap
-			|| (!allowFramebuffer && !colorTransform.__isDefault(true) #if (openfl_legacy_scale9grid && openfl_force_gl_cacheasbitmap_for_scale9grid)
+			|| (!allowFramebuffer
+				&& !colorTransform.__isDefault(true) #if (openfl_legacy_scale9grid && openfl_force_gl_cacheasbitmap_for_scale9grid)
 					|| (allowFramebuffer && displayObject.scale9Grid != null) #end))
 		{
 			var rect:Rectangle = null;
@@ -533,8 +534,9 @@ class DisplayObjectRenderer extends EventDispatcher
 				bitmapWidth = filterWidth;
 				bitmapHeight = filterHeight;
 
-				if (!needRender) needRender = displayObject.__cacheBitmapData == null ||
-					displayObject.__cacheBitmapData.width != filterWidth || displayObject.__cacheBitmapData.height != filterHeight;
+				if (!needRender) needRender = displayObject.__cacheBitmapData == null
+					|| displayObject.__cacheBitmapData.width != filterWidth
+					|| displayObject.__cacheBitmapData.height != filterHeight;
 				#else
 				if (displayObject.__cacheBitmapData != null)
 				{
@@ -573,14 +575,13 @@ class DisplayObjectRenderer extends EventDispatcher
 						if (displayObject.__cacheBitmap == null) displayObject.__cacheBitmap = new Bitmap();
 						if (displayObject.__cacheBitmapData == null)
 						{
-							displayObject.__cacheBitmapData = BitmapData.fromContext(cast(renderer, OpenGLRenderer).__context3D,
-								bitmapWidth, bitmapHeight);
+							displayObject.__cacheBitmapData = BitmapData.fromContext(cast(renderer, OpenGLRenderer).__context3D, bitmapWidth, bitmapHeight);
 
 							if (displayObject.__graphics != null)
 								displayObject.__cacheBitmapData.__extraBufferFormats = displayObject.__graphics.__extraBufferFormats;
 
 							displayObject.__cacheBitmap.__bitmapData = displayObject.__cacheBitmapData;
-							//displayObject.__cacheBitmapRenderer = null;
+							// displayObject.__cacheBitmapRenderer = null;
 						}
 						else
 						{
@@ -803,7 +804,8 @@ class DisplayObjectRenderer extends EventDispatcher
 						{
 							displayObject.__cacheBitmapData2 = BitmapData.fromContext(context, bitmapWidth, bitmapHeight);
 						}
-						else if (bitmapWidth != displayObject.__cacheBitmapData2.width || bitmapHeight != displayObject.__cacheBitmapData2.height)
+						else if (bitmapWidth != displayObject.__cacheBitmapData2.width
+							|| bitmapHeight != displayObject.__cacheBitmapData2.height)
 						{
 							displayObject.__cacheBitmapData2.resize(bitmapWidth, bitmapHeight);
 						}
@@ -819,7 +821,8 @@ class DisplayObjectRenderer extends EventDispatcher
 							{
 								displayObject.__cacheBitmapData3 = BitmapData.fromContext(context, bitmapWidth, bitmapHeight);
 							}
-							else if (bitmapWidth != displayObject.__cacheBitmapData3.width || bitmapHeight != displayObject.__cacheBitmapData3.height)
+							else if (bitmapWidth != displayObject.__cacheBitmapData3.width
+								|| bitmapHeight != displayObject.__cacheBitmapData3.height)
 							{
 								displayObject.__cacheBitmapData3.resize(bitmapWidth, bitmapHeight);
 							}
@@ -1020,7 +1023,6 @@ class DisplayObjectRenderer extends EventDispatcher
 					// object/transform invalidation flow.
 					displayObject.__graphics.__softwareDirty = false;
 				}
-
 			}
 
 			if (updateTransform || needRender)

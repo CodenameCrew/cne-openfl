@@ -3320,8 +3320,8 @@ class TextField extends InteractiveObject
 		}
 		else
 		{
-		__caretIndex = __getPosition(mouseX + scrollH, mouseY);
-		__selectionIndex = __caretIndex;
+			__caretIndex = __getPosition(mouseX + scrollH, mouseY);
+			__selectionIndex = __caretIndex;
 			setSelection(__caretIndex, __selectionIndex);
 		}
 

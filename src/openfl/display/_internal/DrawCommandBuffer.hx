@@ -204,8 +204,8 @@ class DrawCommandBuffer
 		f.push(alpha);
 	}
 
-	public inline function beginGradientFill(type:GradientType, colors:Array<Int>, alphas:Array<Float>, ratios:Array<Int>, matrix:Matrix, spreadMethod:SpreadMethod,
-			interpolationMethod:InterpolationMethod, focalPointRatio:Float):Void
+	public inline function beginGradientFill(type:GradientType, colors:Array<Int>, alphas:Array<Float>, ratios:Array<Int>, matrix:Matrix,
+			spreadMethod:SpreadMethod, interpolationMethod:InterpolationMethod, focalPointRatio:Float):Void
 	{
 		prepareWrite();
 
@@ -370,8 +370,8 @@ class DrawCommandBuffer
 		b.push(smooth);
 	}
 
-	public inline function lineGradientStyle(type:GradientType, colors:Array<Int>, alphas:Array<Float>, ratios:Array<Int>, matrix:Matrix, spreadMethod:SpreadMethod,
-			interpolationMethod:InterpolationMethod, focalPointRatio:Float):Void
+	public inline function lineGradientStyle(type:GradientType, colors:Array<Int>, alphas:Array<Float>, ratios:Array<Int>, matrix:Matrix,
+			spreadMethod:SpreadMethod, interpolationMethod:InterpolationMethod, focalPointRatio:Float):Void
 	{
 		prepareWrite();
 
@@ -403,8 +403,8 @@ class DrawCommandBuffer
 		f.push(focalPointRatio);
 	}
 
-	public inline function lineStyle(thickness:Null<Float>, color:Int, alpha:Float, pixelHinting:Bool, scaleMode:LineScaleMode, caps:CapsStyle, joints:JointStyle,
-			miterLimit:Float):Void
+	public inline function lineStyle(thickness:Null<Float>, color:Int, alpha:Float, pixelHinting:Bool, scaleMode:LineScaleMode, caps:CapsStyle,
+			joints:JointStyle, miterLimit:Float):Void
 	{
 		prepareWrite();
 

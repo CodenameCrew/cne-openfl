@@ -66,6 +66,7 @@ import lime._internal.graphics.ImageDataUtil; // TODO
 @:final class BlurFilter extends BitmapFilter
 {
 	@:noCompletion private static var __blurShader:BlurShader;
+
 	@:noCompletion private static inline function __getShader():BlurShader
 	{
 		if (__blurShader == null) __blurShader = new BlurShader();

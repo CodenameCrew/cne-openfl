@@ -62,6 +62,7 @@ import lime.math.Vector4;
 @:final class DisplacementMapFilter extends BitmapFilter
 {
 	@:noCompletion private static var __displacementMapShader:DisplacementMapShader;
+
 	@:noCompletion private static inline function __getShader():DisplacementMapShader
 	{
 		if (__displacementMapShader == null) __displacementMapShader = new DisplacementMapShader();
