@@ -2,7 +2,6 @@ package openfl.text._internal;
 
 import haxe.Timer;
 import openfl.Vector;
-import openfl.display3D._internal.GLTexture;
 import openfl.geom.Rectangle;
 import openfl.text.AntiAliasType;
 import openfl.text.Font;
@@ -12,7 +11,8 @@ import openfl.text.TextFieldAutoSize;
 import openfl.text.TextFieldType;
 import openfl.text.TextFormat;
 import openfl.text.TextFormatAlign;
-import openfl.utils._internal.Log;
+import lime.graphics.opengl.GLTexture;
+import lime.utils.Log;
 import lime.graphics.cairo.CairoFontFace;
 import lime.system.System;
 #if linux
