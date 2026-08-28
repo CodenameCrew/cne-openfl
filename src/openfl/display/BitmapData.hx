@@ -3479,12 +3479,11 @@ class BitmapData implements IBitmapDrawable
 			var context = BitmapDataUtil.context3D;
 			if (context != null)
 			{
-				var texture = context.createRectangleTexture(0, 0, BGRA, false);
+				var texture = context.createRectangleTexture(0, 0, RGBA, false);
 				context.__bindGLTexture2D(texture.__textureID);
 
 				var data = lime._internal.backend.native.NativeCFFI.lime_texture_load_bytes(bytes,
-					TextureBase.__supportsBGRA ? lime.graphics.PixelFormat.BGRA32 : lime.graphics.PixelFormat.RGBA32, rawAlpha,
-					TextureBase.__textureInternalFormat, TextureBase.__textureFormat);
+					lime.graphics.PixelFormat.RGBA32, rawAlpha, texture.__internalFormat, texture.__format);
 
 				context.__bindGLTexture2D(null);
 
@@ -3520,12 +3519,11 @@ class BitmapData implements IBitmapDrawable
 			var context = BitmapDataUtil.context3D;
 			if (context != null)
 			{
-				var texture = context.createRectangleTexture(0, 0, BGRA, false);
+				var texture = context.createRectangleTexture(0, 0, RGBA, false);
 				context.__bindGLTexture2D(texture.__textureID);
 
 				var data = lime._internal.backend.native.NativeCFFI.lime_texture_load_file(path,
-					TextureBase.__supportsBGRA ? lime.graphics.PixelFormat.BGRA32 : lime.graphics.PixelFormat.RGBA32, null,
-					TextureBase.__textureInternalFormat, TextureBase.__textureFormat);
+					lime.graphics.PixelFormat.RGBA32, null, texture.__internalFormat, texture.__format);
 
 				context.__bindGLTexture2D(null);
 
@@ -3559,15 +3557,17 @@ class BitmapData implements IBitmapDrawable
 		__isValid = true;
 		__surface = null;
 
+		__context = texture.__context;
+
 		texture.__memoryWidth = width;
 		texture.__memoryHeight = height;
-		texture.__memoryInternalFormat = TextureBase.__textureInternalFormat;
-		texture.__memoryFormat = TextureBase.__textureFormat;
+		texture.__memoryInternalFormat = texture.__internalFormat;
+		texture.__memoryFormat = texture.__format;
 
 		image = null;
 		readable = false;
 		__texture = texture;
-		__textureContext = (__context = texture.__context).__context;
+		__textureContext = __context.__context;
 		__textureVersion = 0;
 	}
 	#end

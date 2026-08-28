@@ -395,11 +395,11 @@ import openfl.utils.ByteArray;
 
 		if (TextureBase.__supportsBGRA == null)
 		{
-			TextureBase.__textureInternalFormat = gl.RGBA;
+			TextureBase.__bgraAsInternalFormat = false;
 
 			#if desktop
 			TextureBase.__supportsBGRA = true;
-			TextureBase.__textureFormat = 0x80E1/*BGRA*/;
+			TextureBase.__bgraFormat = 0x80E1/*BGRA*/;
 			#elseif mobile
 			var bgraExtension:Dynamic = bgraExtension = gl.getExtension("EXT_bgra");
 			if (bgraExtension == null) bgraExtension = gl.getExtension("EXT_texture_format_BGRA8888");
@@ -408,21 +408,21 @@ import openfl.utils.ByteArray;
 			if (bgraExtension != null)
 			{
 				TextureBase.__supportsBGRA = true;
-				TextureBase.__textureFormat = bgraExtension.BGRA_EXT;
+				TextureBase.__bgraFormat = bgraExtension.BGRA_EXT;
 
 				// Note: Get rid of this when `ANGLE` is added.
-				#if (lime && !ios)
-				TextureBase.__textureInternalFormat = bgraExtension.BGRA_EXT;
+				#if !ios
+				TextureBase.__bgraAsInternalFormat = __context.type == OPENGLES;
 				#end
 			}
 			else
 			{
 				TextureBase.__supportsBGRA = false;
-				TextureBase.__textureFormat = gl.RGBA;
+				TextureBase.__bgraFormat = gl.RGBA;
 			}
 			#else
 			TextureBase.__supportsBGRA = false;
-			TextureBase.__textureFormat = gl.RGBA;
+			TextureBase.__bgraFormat = gl.RGBA;
 			#end
 		}
 
@@ -2688,6 +2688,30 @@ import openfl.utils.ByteArray;
 			case FRONT_AND_BACK: gl.FRONT_AND_BACK;
 			case NONE: gl.NONE;
 			default: gl.FRONT_AND_BACK;
+		}
+	}
+
+	@:noCompletion private function __getGLFormat(format:Context3DTextureFormat):Int
+	{
+		return switch (format)
+		{
+			case RGB: gl.RGB;
+			case BGRA: TextureBase.__supportsBGRA == null ? gl.RGBA : TextureBase.__bgraFormat;
+			case RGBA: gl.RGBA;
+			case R: gl.RED;
+			default: TextureBase.__supportsBGRA == null ? gl.RGBA : TextureBase.__bgraFormat;
+		}
+	}
+
+	@:noCompletion private function __getGLInternalFormat(format:Context3DTextureFormat):Int
+	{
+		return switch (format)
+		{
+			case RGB: gl.RGB;
+			case BGRA: TextureBase.__bgraAsInternalFormat ? TextureBase.__bgraFormat : gl.RGBA;
+			case RGBA: gl.RGBA;
+			case R: gl.R8;
+			default: TextureBase.__bgraAsInternalFormat ? TextureBase.__bgraFormat : gl.RGBA;
 		}
 	}
 

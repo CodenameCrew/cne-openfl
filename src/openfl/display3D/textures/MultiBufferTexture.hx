@@ -3,6 +3,7 @@ package openfl.display3D.textures;
 import lime.graphics.opengl.GLFramebuffer;
 import lime.graphics.opengl.GLTexture;
 import lime.utils.Log;
+import openfl.display.OpenGLRenderer;
 
 @:access(openfl.display3D.Context3D)
 @:access(openfl.display.Stage)
@@ -30,8 +31,8 @@ class MultiBufferTexture extends TextureBase
 		for (i => format in formats)
 		{
 			final texture = gl.createTexture();
-			final mainFormat = context3DFormatToGLFormat(format);
-			final internalFormat = context3DFormatToInternalGLFormat(format, mainFormat);
+			final mainFormat = context.__getGLFormat(format);
+			final internalFormat = context.__getGLInternalFormat(format);
 
 			context.__bindGLTexture2D(texture);
 			gl.texImage2D(__textureTarget, 0, internalFormat, __width, __height, 0, mainFormat, gl.UNSIGNED_BYTE, null);
@@ -105,43 +106,5 @@ class MultiBufferTexture extends TextureBase
 		fun();
 
 		__textureID = previousTexture;
-	}
-
-	private function context3DFormatToGLFormat(f:Context3DTextureFormat):Int
-	{
-		var gl = __context.gl;
-
-		switch (f)
-		{
-			case BGRA:
-				return TextureBase.__textureFormat;
-
-			case R:
-				return gl.RED;
-
-			default:
-				return gl.RGBA;
-		}
-	}
-
-	private function context3DFormatToInternalGLFormat(f:Context3DTextureFormat, baseGLFormat:Int):Int
-	{
-		var gl = __context.gl;
-
-		switch (f)
-		{
-			case BGRA:
-				#if !ios
-				return (__context.__context.type == OPENGLES) ? baseGLFormat : gl.RGBA;
-				#else
-				return gl.RGBA;
-				#end
-
-			case R:
-				return gl.R8;
-
-			default:
-				return baseGLFormat;
-		}
 	}
 }

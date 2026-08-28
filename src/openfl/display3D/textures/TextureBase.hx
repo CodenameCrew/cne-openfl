@@ -8,6 +8,7 @@ import lime.graphics.opengl.GLRenderbuffer;
 import lime.graphics.opengl.GLTexture;
 import lime.utils.ArrayBufferView;
 import lime.utils.Log;
+import openfl.display.OpenGLRenderer;
 import openfl.display.BitmapData;
 import openfl.display.Graphics;
 import openfl.display._internal.SamplerState;
@@ -28,8 +29,8 @@ import openfl.events.EventDispatcher;
 class TextureBase extends EventDispatcher
 {
 	@:noCompletion private static var __supportsBGRA:Null<Bool> = null;
-	@:noCompletion private static var __textureFormat:Int;
-	@:noCompletion private static var __textureInternalFormat:Int;
+	@:noCompletion private static var __bgraFormat:Int;
+	@:noCompletion private static var __bgraAsInternalFormat:Null<Bool>;
 
 	@:noCompletion private var __context:Context3D;
 	@:noCompletion private var __glDepthRenderbuffer:GLRenderbuffer;
@@ -50,16 +51,16 @@ class TextureBase extends EventDispatcher
 	@:noCompletion private var __textureID:GLTexture;
 	@:noCompletion private var __textureTarget:Int;
 
-	@:noCompletion private function new(context:Context3D)
+	@:noCompletion private function new(context:Context3D, ?format:Context3DTextureFormat)
 	{
 		super();
 
 		__context = context;
 		__textureID = context.gl.createTexture();
-		__textureContext = __context.__context;
+		__textureContext = context.__context;
 
-		__internalFormat = __textureInternalFormat;
-		__format = __textureFormat;
+		__internalFormat = context.__getGLInternalFormat(format);
+		__format = context.__getGLFormat(format);
 	}
 
 	/**
@@ -361,19 +362,14 @@ class TextureBase extends EventDispatcher
 			return;
 		}
 
-		var internalFormat:Int;
-		var format:Int;
+		var format:Context3DTextureFormat = switch (image.format)
+		{
+			case RGBA32: RGBA;
+			default: BGRA;
+		}
 
-		if (image.buffer.bitsPerPixel == 1)
-		{
-			internalFormat = gl.ALPHA;
-			format = gl.ALPHA;
-		}
-		else
-		{
-			internalFormat = __internalFormat;
-			format = __format;
-		}
+		__internalFormat = __context.__getGLInternalFormat(format);
+		__format = __context.__getGLFormat(format);
 
 		__context.__bindGLTexture2D(__textureID);
 
@@ -389,14 +385,18 @@ class TextureBase extends EventDispatcher
 
 		if (image.type == DATA)
 		{
-			__uploadTexture2D(__textureTarget, image.buffer.width, image.buffer.height, internalFormat, format, image.data);
+			__uploadTexture2D(__textureTarget, image.buffer.width, image.buffer.height, __internalFormat, __format, image.data);
 		}
 		else
 		{
-			gl.texImage2D(__textureTarget, 0, internalFormat, format, gl.UNSIGNED_BYTE, image.src);
+			gl.texImage2D(__textureTarget, 0, __internalFormat, __format, gl.UNSIGNED_BYTE, image.src);
+			__memoryWidth = width;
+			__memoryHeight = height;
+			__memoryFormat = __format;
+			__memoryInternalFormat = __internalFormat;
 		}
 		#else
-		__uploadTexture2D(__textureTarget, image.buffer.width, image.buffer.height, internalFormat, format, image.data);
+		__uploadTexture2D(__textureTarget, image.buffer.width, image.buffer.height, __internalFormat, __format, image.data);
 		#end
 
 		__context.__bindGLTexture2D(null);
