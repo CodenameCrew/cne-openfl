@@ -1227,7 +1227,7 @@ class BitmapData implements IBitmapDrawable
 		image.floodFill(x, y, color, ARGB32);
 	}
 
-	#if (!openfl_doc_gen || (!js && !html5 && !flash_doc_gen))
+	#if (!(js && html5))
 	/**
 		Creates a new BitmapData instance from Base64-encoded data
 		synchronously. This means that the BitmapData will be returned
@@ -1248,16 +1248,12 @@ class BitmapData implements IBitmapDrawable
 	**/
 	public static function fromBase64(base64:String, type:String, hardware:Bool = false):BitmapData
 	{
-		#if (js && html5)
-		return null;
-		#else
 		var bitmapData = new BitmapData(0, 0, true, 0);
 		return bitmapData.__fromBase64(base64, type, hardware) ? bitmapData : null;
-		#end
 	}
 	#end
 
-	#if (!openfl_doc_gen || (!js && !html5 && !flash_doc_gen))
+	#if (!(js && html5))
 	/**
 		Creates a new BitmapData from bytes (a `haxe.io.Bytes` or
 		`openfl.utils.ByteArray`) synchronously. This means that the BitmapData
@@ -1281,12 +1277,8 @@ class BitmapData implements IBitmapDrawable
 	**/
 	public static function fromBytes(bytes:ByteArray, rawAlpha:ByteArray = null, hardware:Bool = false):BitmapData
 	{
-		#if (js && html5)
-		return null;
-		#else
 		var bitmapData = new BitmapData(0, 0, true, 0);
 		return bitmapData.__fromBytes(bytes, rawAlpha, hardware) ? bitmapData : null;
-		#end
 	}
 	#end
 
@@ -1312,7 +1304,7 @@ class BitmapData implements IBitmapDrawable
 	}
 	#end
 
-	#if (!openfl_doc_gen || (!js && !html5 && !flash_doc_gen))
+	#if (!(js && html5))
 	/**
 		Creates a new BitmapData from a file path synchronously. This means that the
 		BitmapData will be returned immediately (if supported).
@@ -1332,12 +1324,8 @@ class BitmapData implements IBitmapDrawable
 	**/
 	public static function fromFile(path:String, hardware:Bool = false):BitmapData
 	{
-		#if (js && html5)
-		return null;
-		#else
 		var bitmapData = new BitmapData(0, 0, true, 0);
 		return bitmapData.__fromFile(path, hardware) ? bitmapData : null;
-		#end
 	}
 	#end
 
