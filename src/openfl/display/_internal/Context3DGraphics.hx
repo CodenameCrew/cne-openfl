@@ -286,19 +286,8 @@ class Context3DGraphics
 					bitmapHeight = 1;
 					if (bitmap != null)
 					{
-						#if openfl_power_of_two
-						while (bitmapWidth < bitmap.width)
-						{
-							bitmapWidth <<= 1;
-						}
-						while (bitmapHeight < bitmap.height)
-						{
-							bitmapHeight <<= 1;
-						}
-						#else
 						bitmapWidth = bitmap.width;
 						bitmapHeight = bitmap.height;
-						#end
 					}
 
 					for (i in 0...length)
