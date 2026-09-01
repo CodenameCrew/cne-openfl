@@ -81,12 +81,12 @@ class Assets
 		{
 			if (id != null && Path.extension(id) == "png")
 			{
-				if (LimeAssets.exists(Path.withExtension(id, "astc"), BINARY))
+				if (LimeAssets.exists(Path.withExtension(id, "astc"), BINARY) || LimeAssets.exists(Path.withExtension(id, "dds"), BINARY))
 				{
 					return true;
 				}
 			}
-			else if (id != null && Path.extension(id) == "astc" && type != AssetType.BINARY)
+			else if (id != null && (Path.extension(id) == "astc" || Path.extension(id) == "dds") && type != AssetType.BINARY)
 			{
 				type = AssetType.BINARY;
 			}
@@ -146,13 +146,14 @@ class Assets
 
 		if (allowCompressedTextures)
 		{
-			var id = Path.withExtension(id, "astc");
+			var textureID = Path.withExtension(id, "astc");
 
-			if (LimeAssets.exists(id, BINARY))
+			if (LimeAssets.exists(textureID, BINARY))
 			{
 				if (BitmapDataUtil.context3D.isASTCSupported())
 				{
-					var bitmapData = BitmapData.fromTexture(BitmapDataUtil.context3D.createASTCTexture(LimeAssets.getBytes(id)), false);
+					var bitmapData = BitmapData.fromTexture(BitmapDataUtil.context3D.createASTCTexture(LimeAssets.getBytes(textureID)), false);
+					bitmapData.__asset = true;
 
 					if (useCache && cache.enabled)
 					{
@@ -170,6 +171,36 @@ class Assets
 			else if (Path.extension(id) == "astc")
 			{
 				Log.error("There is no " + AssetType.BINARY + " asset with an ID of \"" + id + "\"");
+				return null;
+			}
+
+			textureID = Path.withExtension(id, "dds");
+
+			if (LimeAssets.exists(textureID, BINARY))
+			{
+				if (Lib.current.stage.context3D.isS3TCSupported())
+				{
+					var bitmapData = BitmapData.fromTexture(Lib.current.stage.context3D.createS3TCTexture(LimeAssets.getBytes(textureID)), false);
+					bitmapData.__asset = true;
+
+					if (useCache && cache.enabled)
+					{
+						cache.setBitmapData(id, bitmapData);
+					}
+
+					return bitmapData;
+				}
+				else if (Path.extension(id) == "dds")
+				{
+					Log.error("S3TC is not supported");
+
+					return null;
+				}
+			}
+			else if (Path.extension(id) == "dds")
+			{
+				Log.error("There is no " + AssetType.BINARY + " asset with an ID of \"" + id + "\"");
+
 				return null;
 			}
 		}
@@ -577,13 +608,13 @@ class Assets
 
 		if (allowCompressedTextures)
 		{
-			var id = Path.withExtension(id, "astc");
+			var textureID = Path.withExtension(id, "astc");
 
-			if (LimeAssets.exists(id, BINARY))
+			if (LimeAssets.exists(textureID, BINARY))
 			{
 				if (BitmapDataUtil.context3D.isASTCSupported())
 				{
-					LimeAssets.loadBytes(id).onComplete(function(bytes)
+					LimeAssets.loadBytes(textureID).onComplete(function(bytes)
 					{
 						if (bytes != null)
 						{
@@ -599,7 +630,7 @@ class Assets
 						}
 						else
 						{
-							promise.error("[Assets] Could not load Image \"" + id + "\"");
+							promise.error("[Assets] Could not load Image \"" + textureID + "\"");
 						}
 					}).onError(promise.error).onProgress(promise.progress);
 
@@ -611,6 +642,44 @@ class Assets
 				}
 			}
 			else if (Path.extension(id) == "astc")
+			{
+				return cast Future.withError("There is no " + AssetType.BINARY + " asset with an ID of \"" + id + "\"");
+			}
+
+			textureID = Path.withExtension(id, "dds");
+
+			if (LimeAssets.exists(textureID, BINARY))
+			{
+				if (Lib.current.stage.context3D.isS3TCSupported())
+				{
+					LimeAssets.loadBytes(textureID).onComplete(function(bytes)
+					{
+						if (bytes != null)
+						{
+							var bitmapData = BitmapData.fromTexture(Lib.current.stage.context3D.createS3TCTexture(bytes), false);
+							bitmapData.__asset = true;
+
+							if (useCache && cache.enabled)
+							{
+								cache.setBitmapData(id, bitmapData);
+							}
+
+							promise.complete(bitmapData);
+						}
+						else
+						{
+							promise.error("[Assets] Could not load Image \"" + textureID + "\"");
+						}
+					}).onError(promise.error).onProgress(promise.progress);
+
+					return promise.future;
+				}
+				else if (Path.extension(id) == "dds")
+				{
+					return cast Future.withError("S3TC is not supported");
+				}
+			}
+			else if (Path.extension(id) == "dds")
 			{
 				return cast Future.withError("There is no " + AssetType.BINARY + " asset with an ID of \"" + id + "\"");
 			}
