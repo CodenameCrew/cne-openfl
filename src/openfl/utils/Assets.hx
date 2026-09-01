@@ -1,5 +1,6 @@
 package openfl.utils;
 
+import haxe.io.Path;
 import lime.app.Promise;
 import lime.media.AudioBuffer;
 import lime.utils.AssetLibrary as LimeAssetLibrary;
@@ -12,6 +13,7 @@ import openfl.events.Event;
 import openfl.events.EventDispatcher;
 import openfl.media.Sound;
 import openfl.text.Font;
+import openfl.utils.BitmapDataUtil;
 
 /**
 	The Assets class provides a cross-platform interface to access
@@ -77,14 +79,14 @@ class Assets
 
 		if (allowCompressedTextures)
 		{
-			if (id != null && haxe.io.Path.extension(id) == "png")
+			if (id != null && Path.extension(id) == "png")
 			{
-				if (LimeAssets.exists(haxe.io.Path.withExtension(id, "astc"), BINARY))
+				if (LimeAssets.exists(Path.withExtension(id, "astc"), BINARY))
 				{
 					return true;
 				}
 			}
-			else if (id != null && haxe.io.Path.extension(id) == "astc" && type != AssetType.BINARY)
+			else if (id != null && Path.extension(id) == "astc" && type != AssetType.BINARY)
 			{
 				type = AssetType.BINARY;
 			}
@@ -142,24 +144,32 @@ class Assets
 			}
 		}
 
-		if ((allowCompressedTextures || haxe.io.Path.extension(id) == "astc") && openfl.utils.BitmapDataUtil.context3D.isASTCSupported())
+		if (allowCompressedTextures)
 		{
-			final astcTexture:String = haxe.io.Path.withExtension(id, "astc");
+			var id = Path.withExtension(id, "astc");
 
-			if (LimeAssets.exists(astcTexture, BINARY))
+			if (LimeAssets.exists(id, BINARY))
 			{
-				var bitmapData = BitmapData.fromTexture(openfl.utils.BitmapDataUtil.context3D.createASTCTexture(LimeAssets.getBytes(astcTexture)), false);
-
-				if (useCache && cache.enabled)
+				if (BitmapDataUtil.context3D.isASTCSupported())
 				{
-					cache.setBitmapData(id, bitmapData);
+					var bitmapData = BitmapData.fromTexture(BitmapDataUtil.context3D.createASTCTexture(LimeAssets.getBytes(id)), false);
+
+					if (useCache && cache.enabled)
+					{
+						cache.setBitmapData(id, bitmapData);
+					}
+
+					return bitmapData;
 				}
-
-				return bitmapData;
+				else if (Path.extension(id) == "astc")
+				{
+					Log.error("ASTC is not supported");
+					return null;
+				}
 			}
-
-			if (haxe.io.Path.extension(id) == "astc")
+			else if (Path.extension(id) == "astc")
 			{
+				Log.error("There is no " + AssetType.BINARY + " asset with an ID of \"" + id + "\"");
 				return null;
 			}
 		}
@@ -565,39 +575,44 @@ class Assets
 			}
 		}
 
-		if ((allowCompressedTextures || haxe.io.Path.extension(id) == "astc") && openfl.utils.BitmapDataUtil.context3D.isASTCSupported())
+		if (allowCompressedTextures)
 		{
-			final astcTexture:String = haxe.io.Path.withExtension(id, "astc");
+			var id = Path.withExtension(id, "astc");
 
-			if (LimeAssets.exists(astcTexture, BINARY))
+			if (LimeAssets.exists(id, BINARY))
 			{
-				LimeAssets.loadBytes(astcTexture).onComplete(function(bytes)
+				if (BitmapDataUtil.context3D.isASTCSupported())
 				{
-					if (bytes != null)
+					LimeAssets.loadBytes(id).onComplete(function(bytes)
 					{
-						var bitmapData = BitmapData.fromTexture(openfl.utils.BitmapDataUtil.context3D.createASTCTexture(bytes), false);
-						bitmapData.__asset = true;
-
-						if (useCache && cache.enabled)
+						if (bytes != null)
 						{
-							cache.setBitmapData(id, bitmapData);
+							var bitmapData = BitmapData.fromTexture(BitmapDataUtil.context3D.createASTCTexture(bytes), false);
+							bitmapData.__asset = true;
+
+							if (useCache && cache.enabled)
+							{
+								cache.setBitmapData(id, bitmapData);
+							}
+
+							promise.complete(bitmapData);
 						}
+						else
+						{
+							promise.error("[Assets] Could not load Image \"" + id + "\"");
+						}
+					}).onError(promise.error).onProgress(promise.progress);
 
-						promise.complete(bitmapData);
-					}
-					else
-					{
-						promise.error("[Assets] Could not load Image \"" + id + "\"");
-					}
-				}).onError(promise.error).onProgress(promise.progress);
-
-				return promise.future;
+					return promise.future;
+				}
+				else if (Path.extension(id) == "astc")
+				{
+					return cast Future.withError("ASTC is not supported");
+				}
 			}
-
-			if (haxe.io.Path.extension(id) == "astc")
+			else if (Path.extension(id) == "astc")
 			{
-				promise.error("[Assets] Could not load Image \"" + id + "\"");
-				return promise.future;
+				return cast Future.withError("There is no " + AssetType.BINARY + " asset with an ID of \"" + id + "\"");
 			}
 		}
 
