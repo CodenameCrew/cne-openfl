@@ -20,28 +20,17 @@ class Window extends LimeWindow
 		super(application, attributes);
 
 		#if !macro
-		#if commonjs
-		if (Reflect.hasField(attributes, "stage"))
+		var color:Null<Int> = null;
+		if (Reflect.hasField(attributes.context, "background"))
 		{
-			stage = Reflect.field(attributes, "stage");
-			stage.window = this;
-			Reflect.deleteField(attributes, "stage");
+			color = attributes.context.background;
 		}
-		else
-		#end
+		else if (!Reflect.hasField(attributes, "transparent") || !attributes.transparent)
 		{
-			var color:Null<Int> = null;
-			if (Reflect.hasField(attributes.context, "background"))
-			{
-				color = attributes.context.background;
-			}
-			else if (!Reflect.hasField(attributes, "transparent") || !attributes.transparent)
-			{
-				color = 0xFFFFFF;
-			}
+			color = 0xFFFFFF;
+		}
 
-			stage = new Stage(this, color);
-		}
+		stage = new Stage(this, color);
 
 		if (Reflect.hasField(attributes, "parameters"))
 		{
