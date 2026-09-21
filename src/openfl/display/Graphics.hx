@@ -84,7 +84,7 @@ import js.html.CanvasRenderingContext2D;
 	@:noCompletion private var __triangleIndexBuffer:IndexBuffer3D;
 	@:noCompletion private var __triangleIndexBufferCount:Int;
 	@:noCompletion private var __triangleIndexBufferData:UInt16Array;
-	@:noCompletion private var __usedShaderBuffers:List<ShaderBuffer>;
+	@:noCompletion private var __usedShaderBuffers:Array<ShaderBuffer>;
 	@:noCompletion private var __vertexBuffer:VertexBuffer3D;
 	@:noCompletion private var __vertexBufferCount:Int;
 	@:noCompletion private var __vertexBufferCountUVT:Int;
@@ -400,10 +400,10 @@ import js.html.CanvasRenderingContext2D;
 	{
 		if (shader != null)
 		{
-			if (__usedShaderBuffers == null) __usedShaderBuffers = new List<ShaderBuffer>();
+			if (__usedShaderBuffers == null) __usedShaderBuffers = [];
 
 			var shaderBuffer = shaderBufferPool.get();
-			__usedShaderBuffers.add(shaderBuffer);
+			__usedShaderBuffers.push(shaderBuffer);
 			shaderBuffer.update(cast shader);
 
 			__commands.beginShaderFill(shaderBuffer);
@@ -413,18 +413,17 @@ import js.html.CanvasRenderingContext2D;
 	/**
 		Clears the graphics that were drawn to this Graphics object, and resets
 		fill and line style settings.
-
 	**/
 	public function clear():Void
 	{
 		if (__usedShaderBuffers != null)
 		{
-			for (shaderBuffer in __usedShaderBuffers)
+			for (i in 0...__usedShaderBuffers.length)
 			{
-				shaderBufferPool.release(shaderBuffer);
+				shaderBufferPool.release(__usedShaderBuffers[i]);
 			}
 
-			__usedShaderBuffers.clear();
+			__usedShaderBuffers.resize(0);
 		}
 
 		__commands.clear();
