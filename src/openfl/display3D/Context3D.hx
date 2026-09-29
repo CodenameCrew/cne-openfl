@@ -624,8 +624,8 @@ import openfl.utils.ByteArray;
 		#if !openfl_dpi_aware
 		if (wantsBestResolution)
 		{
-			width = Std.int(width * __stage.window.scale);
-			height = Std.int(height * __stage.window.scale);
+			width = Math.round(width * __stage.window.scale);
+			height = Math.round(height * __stage.window.scale);
 		}
 		#end
 
