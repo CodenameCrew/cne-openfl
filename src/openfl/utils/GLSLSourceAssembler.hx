@@ -563,6 +563,10 @@ class GLSLSourceAssembler
 		{
 			extensions.set("GL_ARB_draw_buffers", "enable");
 		}
+		else if (OpenGLRenderer.__drawBuffersWEBGL)
+		{
+			extensions.set("GL_WEBGL_draw_buffers", "enable");
+		}
 
 		return extensions;
 	}
