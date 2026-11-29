@@ -1,6 +1,7 @@
 package openfl.utils;
 
 #if lime
+import haxe.ds.ObjectMap;
 import lime.graphics.opengl.GL;
 import lime.graphics.Image;
 import lime.graphics.ImageBuffer;
@@ -36,7 +37,7 @@ final class BitmapDataUtil {
 	inline static function get_maxTextureSize() return cast GL.getParameter(GL.MAX_TEXTURE_SIZE);
 
 	public static var stage(get, never):Stage;
-	inline static function get_stage():Stage return #if flixel FlxG.stage #else Lib.current.stage #end;
+	inline static function get_stage():Stage return Lib.application.currentRenderingWindow.stage ?? Lib.current.stage;
 
 	public static var context3D(get, never):Context3D;
 	inline static function get_context3D():Context3D return stage.context3D;
@@ -45,38 +46,61 @@ final class BitmapDataUtil {
 	public static var gfxSprite:Sprite;
 	public static var gfxRenderer:OpenGLRenderer;
 
+	@:noCompletion private static var __gfxBitmaps:ObjectMap<Context3D, Bitmap> = new ObjectMap<Context3D, Bitmap>();
+	@:noCompletion private static var __gfxSprites:ObjectMap<Context3D, Sprite> = new ObjectMap<Context3D, Sprite>();
+	@:noCompletion private static var __gfxRenderers:ObjectMap<Context3D, OpenGLRenderer> = new ObjectMap<Context3D, OpenGLRenderer>();
+	@:noCompletion private static var __gfxSpriteContext3D:Context3D;
+	@:noCompletion private static var __gfxRendererContext3D:Context3D;
+
 	public static function prepareGfxSprite() @:privateAccess {
-		if (gfxSprite == null) {
-			(gfxSprite = new Sprite()).addChild(gfxBitmap = new Bitmap());
-			gfxSprite.__cacheBitmapMatrix = new Matrix();
-			gfxSprite.__cacheBitmapColorTransform = new ColorTransform();
+		if (__gfxSpriteContext3D != context3D) {
+			__gfxSpriteContext3D = context3D;
+
+			if ((gfxSprite = __gfxSprites.get(context3D)) == null) {
+				(gfxSprite = new Sprite()).addChild(gfxBitmap = new Bitmap());
+				gfxSprite.__cacheBitmapMatrix = new Matrix();
+				gfxSprite.__cacheBitmapColorTransform = new ColorTransform();
+
+				__gfxBitmaps.set(context3D, gfxBitmap);
+				__gfxSprites.set(context3D, gfxSprite);
+
+				return;
+			}
+			else
+				gfxBitmap = __gfxBitmaps.get(context3D);
 		}
-		else {
-			gfxSprite.__cacheBitmapMatrix.identity();
-			gfxSprite.__cacheBitmapColorTransform.__identity();
-		}
+
+		gfxSprite.__cacheBitmapMatrix.identity();
+		gfxSprite.__cacheBitmapColorTransform.__identity();
 	}
 
 	public static function prepareGfxRenderer() @:privateAccess {
 		prepareGfxSprite();
 
-		if (gfxRenderer == null) {
-			if ((gfxRenderer = cast gfxSprite.__cacheBitmapRenderer) == null || gfxRenderer.__type != OPENGL) {
-				gfxSprite.__cacheBitmapRenderer = cast gfxRenderer = new OpenGLRenderer(context3D);
-			}
-			gfxRenderer.__worldTransform = new Matrix();
-			gfxRenderer.__worldColorTransform = new ColorTransform();
-			gfxRenderer.__allowSmoothing = (gfxRenderer.__stage = stage).__renderer.__allowSmoothing;
-		}
-		else {
-			gfxRenderer.__worldTransform.identity();
-			gfxRenderer.__worldColorTransform.__identity();
-			gfxRenderer.__worldAlpha = 1;
-			gfxRenderer.__overrideBlendMode = gfxRenderer.__blendMode = null;
+		if (__gfxRendererContext3D != context3D) {
+			__gfxRendererContext3D = context3D;
 
-			gfxRenderer.__clearShader();
-			//gfxRenderer.__copyShader(cast stage.__gfxRenderer);
+			if ((gfxRenderer = __gfxRenderers.get(context3D)) == null) {
+				if ((gfxRenderer = cast gfxSprite.__cacheBitmapRenderer) == null || gfxRenderer.__type != OPENGL || gfxRenderer.__context3D != context3D) {
+					gfxSprite.__cacheBitmapRenderer = cast gfxRenderer = new OpenGLRenderer(context3D);
+				}
+				gfxRenderer.__worldTransform = new Matrix();
+				gfxRenderer.__worldColorTransform = new ColorTransform();
+				gfxRenderer.__allowSmoothing = (gfxRenderer.__stage = stage).__renderer.__allowSmoothing;
+
+				__gfxRenderers.set(context3D, gfxRenderer);
+
+				return;
+			}
 		}
+
+		gfxRenderer.__worldTransform.identity();
+		gfxRenderer.__worldColorTransform.__identity();
+		gfxRenderer.__worldAlpha = 1;
+		gfxRenderer.__overrideBlendMode = gfxRenderer.__blendMode = null;
+
+		gfxRenderer.__clearShader();
+		//gfxRenderer.__copyShader(cast stage.__gfxRenderer);
 	}
 
 	public static function copyFrom(dst:BitmapData, src:BitmapData, ?alpha:Float, ?matrix:Matrix, smoothing = false) @:privateAccess {
@@ -218,6 +242,7 @@ final class BitmapDataUtil {
 			cacheRTTSurfaceSelector = context.__state.renderToTextureSurfaceSelector;
 
 		inline function _preDraw() {
+			dst.__context = context;
 			dst.__textureContext = context.__context;
 			context.setRenderToTexture(dst.getTexture(context), true);
 			context.setColorMask(true, true, true, true);

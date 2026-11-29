@@ -150,13 +150,13 @@ class Assets
 			}
 		}
 
-		if ((allowCompressedTextures || haxe.io.Path.extension(id) == "astc") && openfl.Lib.current.stage.context3D.isASTCSupported())
+		if ((allowCompressedTextures || haxe.io.Path.extension(id) == "astc") && openfl.utils.BitmapDataUtil.context3D.isASTCSupported())
 		{
 			final astcTexture:String = haxe.io.Path.withExtension(id, "astc");
 
 			if (LimeAssets.exists(astcTexture, BINARY))
 			{
-				var bitmapData = BitmapData.fromTexture(openfl.Lib.current.stage.context3D.createASTCTexture(LimeAssets.getBytes(astcTexture)), false);
+				var bitmapData = BitmapData.fromTexture(openfl.utils.BitmapDataUtil.context3D.createASTCTexture(LimeAssets.getBytes(astcTexture)), false);
 
 				if (useCache && cache.enabled)
 				{
@@ -597,7 +597,7 @@ class Assets
 			}
 		}
 
-		if ((allowCompressedTextures || haxe.io.Path.extension(id) == "astc") && openfl.Lib.current.stage.context3D.isASTCSupported())
+		if ((allowCompressedTextures || haxe.io.Path.extension(id) == "astc") && openfl.utils.BitmapDataUtil.context3D.isASTCSupported())
 		{
 			final astcTexture:String = haxe.io.Path.withExtension(id, "astc");
 
@@ -607,7 +607,7 @@ class Assets
 				{
 					if (bytes != null)
 					{
-						var bitmapData = BitmapData.fromTexture(openfl.Lib.current.stage.context3D.createASTCTexture(bytes), false);
+						var bitmapData = BitmapData.fromTexture(openfl.utils.BitmapDataUtil.context3D.createASTCTexture(bytes), false);
 						bitmapData.__asset = true;
 
 						if (useCache && cache.enabled)

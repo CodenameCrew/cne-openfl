@@ -7,6 +7,7 @@ import openfl.utils._internal.ArrayBufferView;
 import openfl.utils._internal.Log;
 import openfl.utils._internal.UInt8Array;
 import openfl.display.BitmapData;
+import openfl.display3D.Context3DTextureFormat;
 import openfl.errors.IllegalOperationError;
 import openfl.events.Event;
 import openfl.utils.ByteArray;
