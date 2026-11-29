@@ -3345,16 +3345,12 @@ class BitmapData implements IBitmapDrawable
 		var gl = context.gl;
 		if (gl == null) return;
 
-		trace("got gl");
-
 		readable = true;
 		__context = __texture.__context;
 		__textureContext = __texture.__textureContext;
 		__resize(__texture.__width, __texture.__height);
 
-		trace("resize");
-
-		var buffer:ImageBuffer = image.buffer;
+		var buffer:ImageBuffer = image != null ? image.buffer : null;
 		if (buffer == null || buffer.width != width || buffer.height != height || buffer.bitsPerPixel != 32)
 		{
 			buffer = new ImageBuffer(new UInt8Array(width * height * 4), width, height, 32);
@@ -3364,15 +3360,11 @@ class BitmapData implements IBitmapDrawable
 			Reflect.setField(buffer, "format", lime.graphics.PixelFormat.BGRA32);
 			Reflect.setField(buffer, "premultiplied", true);
 			#end
-			trace("new buffer");
 		}
-
-		trace("got buffer");
 
 		if (image == null)
 		{
 			image = new Image(buffer, 0, 0, width, height);
-			trace("new image");
 		}
 		else
 		{
@@ -3385,8 +3377,6 @@ class BitmapData implements IBitmapDrawable
 			image.version = __textureVersion;
 		}
 
-		trace("got image");
-
 		var cacheRTT = context.__state.renderToTexture;
 		var cacheRTTDepthStencil = context.__state.renderToTextureDepthStencil;
 		var cacheRTTAntiAlias = context.__state.renderToTextureAntiAlias;
@@ -3396,11 +3386,7 @@ class BitmapData implements IBitmapDrawable
 		context.__flushGLFramebuffer();
 		context.__flushGLViewport();
 
-		trace("setted current texture");
-
 		gl.readPixels(0, 0, width, height, __texture.__format, gl.UNSIGNED_BYTE, buffer.data);
-
-		trace("got pixels");
 
 		if (cacheRTT != null)
 		{
@@ -3410,8 +3396,6 @@ class BitmapData implements IBitmapDrawable
 		{
 			context.setRenderToBackBuffer();
 		}
-
-		trace("get back to previous render");
 	}
 
 	@:noCompletion private function __applyAlpha(alpha:ByteArray):Void
