@@ -27,11 +27,6 @@ import openfl.geom.Matrix;
 import openfl.utils._internal.UInt8Array;
 import openfl.Lib;
 
-#if flixel
-import flixel.math.FlxRect;
-import flixel.FlxG;
-#end
-
 final class BitmapDataUtil {
 	public static var maxTextureSize(get, never):Int;
 	inline static function get_maxTextureSize() return cast GL.getParameter(GL.MAX_TEXTURE_SIZE);
@@ -164,30 +159,24 @@ final class BitmapDataUtil {
 		else context.setRenderToBackBuffer();
 	}
 
-	public static function applyFilters(bitmap:BitmapData, filters:Array<BitmapFilter>, resizeBitmap = false, ?rect:#if flixel FlxRect #else Rectangle #end) @:privateAccess {
+	public static function applyFilters(bitmap:BitmapData, filters:Array<BitmapFilter>, resizeBitmap = false, ?rect:Rectangle) @:privateAccess {
 		if (filters == null || filters.length == 0) return;
 		prepareGfxRenderer();
 
 		var width = bitmap.width, height = bitmap.height;
 		if (resizeBitmap) {
-			final flashRect = Rectangle.__pool.get(), cacheFilters = gfxSprite.__filters;
+			rect.setTo(0.0, 0.0, 0.0, 0.0);
+
+			final cacheFilters = gfxSprite.__filters;
 			gfxSprite.__filters = filters;
 			gfxBitmap.bitmapData = bitmap;
-			gfxSprite.__getFilterBounds(flashRect, gfxSprite.__cacheBitmapMatrix);
+			gfxSprite.__getFilterBounds(rect, gfxSprite.__cacheBitmapMatrix);
 			gfxSprite.__filters = cacheFilters;
 
-			if (rect != null) {
-				#if flixel
-				rect.copyFromFlash(flashRect);
-				#else
-				rect.copyFrom(flashRect);
-				#end
-			}
-			bitmap.resize(width = Math.floor(flashRect.width), height = Math.floor(flashRect.height));
-			Rectangle.__pool.release(flashRect);
+			bitmap.resize(width = Math.floor(rect.width), height = Math.floor(rect.height));
 		}
 		else if (rect != null)
-			rect.set(0, 0, width, height);
+			rect.setTo(0.0, 0.0, width, height);
 
 		var bitmap2 = gfxSprite.__cacheBitmapData2 = prepareCacheBitmapData(gfxSprite.__cacheBitmapData2, width, height);
 		var bitmap3 = gfxSprite.__cacheBitmapData3, cacheBitmap:BitmapData;
