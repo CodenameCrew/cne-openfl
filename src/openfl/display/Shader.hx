@@ -12,6 +12,7 @@ import openfl.utils._internal.Log;
 import openfl.display3D.Context3D;
 import openfl.display3D.Program3D;
 import openfl.utils.Assets;
+import openfl.utils.BitmapDataUtil;
 import openfl.utils.ByteArray;
 import openfl.utils.GLSLSourceAssembler;
 import openfl.Lib;
@@ -569,18 +570,18 @@ class Shader
 				{
 					program = __context.__programs.get(id);
 				}
-				else if (Lib.current.stage != null)
+				else if (BitmapDataUtil.stage != null)
 				{
-					__context = Lib.current.stage.context3D;
+					__context = BitmapDataUtil.context3D;
 					if (__context != null)
 					{
 						program = __context.__programs.get(id);
 					}
 				}
 			}
-			else if (Lib.current.stage != null)
+			else if (BitmapDataUtil.stage != null)
 			{
-				__context = Lib.current.stage.context3D;
+				__context = BitmapDataUtil.context3D;
 			}
 
 			if (program != null)

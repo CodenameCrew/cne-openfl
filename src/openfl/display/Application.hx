@@ -30,9 +30,9 @@ import openfl.events.InvokeEvent;
 @SuppressWarnings("checkstyle:FieldDocComment")
 class Application #if lime extends LimeApplication #end
 {
-	#if !lime
-	public static var current:Application;
+	public static var current(default, null):Application;
 
+	#if !lime
 	public var window:Window;
 	#end
 
@@ -45,6 +45,10 @@ class Application #if lime extends LimeApplication #end
 		#if lime
 		super(appMeta);
 		#end
+		if (Application.current == null)
+		{
+			Application.current = this;
+		}
 		if (Lib.application == null)
 		{
 			Lib.application = this;

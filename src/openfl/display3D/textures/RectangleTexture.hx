@@ -2,6 +2,7 @@ package openfl.display3D.textures;
 
 import openfl.display._internal.SamplerState;
 import openfl.display.BitmapData;
+import openfl.display3D.Context3DTextureFormat;
 import openfl.utils._internal.ArrayBufferView;
 import openfl.utils._internal.UInt8Array;
 import openfl.utils.ByteArray;
@@ -19,7 +20,7 @@ import openfl.utils.ByteArray;
 @:access(openfl.display.Stage)
 @:final class RectangleTexture extends TextureBase
 {
-	@:noCompletion private function new(context:Context3D, width:Int, height:Int, format:String, optimizeForRenderToTexture:Bool)
+	@:noCompletion private function new(context:Context3D, width:Int, height:Int, format:Context3DTextureFormat, optimizeForRenderToTexture:Bool)
 	{
 		super(context);
 
