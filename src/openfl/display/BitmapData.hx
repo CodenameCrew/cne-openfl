@@ -135,9 +135,6 @@ class BitmapData implements IBitmapDrawable
 	#if lime
 	@:noCompletion private static var __tempVector:Vector2 = new Vector2();
 	@:noCompletion private static var __fillRectRectangle:Rectangle = new Rectangle();
-	#if (cpp && lime_cffi && !macro && sys)
-	@:noCompletion private static var __imageAssetCache:Image = new Image(new ImageBuffer(new UInt8Array(haxe.io.Bytes.alloc(0))));
-	#end
 	#end
 
 	/**
@@ -3569,16 +3566,16 @@ class BitmapData implements IBitmapDrawable
 	{
 		#if lime
 
-		#if (cpp && lime_cffi && !macro && sys)
+		#if (cpp && lime_cffi && !macro)
 		if (hardware && Lib.current.stage != null && BitmapDataUtil.context3D != null)
 		{
-			if (lime._internal.backend.native.NativeCFFI.lime_image_load_bytes(bytes, __imageAssetCache.buffer) != null)
+			var data = lime._internal.backend.native.NativeCFFI.lime_texture_load_bytes(bytes, TextureBase.__supportsBGRA ?
+				lime.graphics.PixelFormat.BGRA32 : lime.graphics.PixelFormat.RGBA32, rawAlpha, TextureBase.__textureInternalFormat,
+				TextureBase.__textureFormat);
+
+			if (data != null)
 			{
-				if (rawAlpha != null) {
-					var data = __imageAssetCache.buffer.data;
-					for (i in 0...rawAlpha.length) data[i * 4 + 3] = rawAlpha.readUnsignedByte();
-				}
-				__fromImageAssetCache(BitmapDataUtil.context3D);
+				__fromNativeTextureLoad(data.texture, data.width, data.height);
 				return true;
 			}
 
@@ -3611,12 +3608,16 @@ class BitmapData implements IBitmapDrawable
 	{
 		#if lime
 
-		#if (cpp && lime_cffi && !macro && sys)
+		#if (cpp && lime_cffi && !macro)
 		if (hardware && Lib.current.stage != null && BitmapDataUtil.context3D != null)
 		{
-			if (lime._internal.backend.native.NativeCFFI.lime_image_load_file(path, __imageAssetCache.buffer) != null)
+			var data = lime._internal.backend.native.NativeCFFI.lime_texture_load_file(path, TextureBase.__supportsBGRA ?
+				lime.graphics.PixelFormat.BGRA32 : lime.graphics.PixelFormat.RGBA32, null, TextureBase.__textureInternalFormat,
+				TextureBase.__textureFormat);
+
+			if (data != null)
 			{
-				__fromImageAssetCache(BitmapDataUtil.context3D);
+				__fromNativeTextureLoad(data.texture, data.width, data.height);
 				return true;
 			}
 
@@ -3640,28 +3641,36 @@ class BitmapData implements IBitmapDrawable
 		#end
 	}
 
-	#if (cpp && lime_cffi && !macro && sys)
-	@:noCompletion private inline function __fromImageAssetCache(context:Context3D):Void
+	#if (cpp && lime_cffi && !macro)
+	@:noCompletion private inline function __fromNativeTextureLoad(textureID:Dynamic, width:Int, height:Int):Void
 	@:privateAccess
 	{
-		Reflect.setField(__imageAssetCache.buffer, "format", lime.graphics.PixelFormat.RGBA32);
-		if (TextureBase.__supportsBGRA) lime._internal.graphics.ImageDataUtil.setFormat(__imageAssetCache, BGRA32);
-		lime._internal.graphics.ImageDataUtil.multiplyAlpha(__imageAssetCache);
-		Reflect.setField(__imageAssetCache.buffer, "premultiplied", true);
-		__imageAssetCache.__fromImageBuffer(__imageAssetCache.buffer);
-
-		__resize(__imageAssetCache.buffer.width, __imageAssetCache.buffer.height);
+		__resize(width, height);
 		__isValid = true;
 
-		__texture = context.createRectangleTexture(width, height, BGRA, false);
-		__context = context;
-		__textureContext = context.__context;
+		__context = BitmapDataUtil.context3D;
+		__texture = __context.createRectangleTexture(width, height, BGRA, false);
+		__texture.__memoryWidth = width;
+		__texture.__memoryHeight = height;
+		__texture.__memoryInternalFormat = TextureBase.__textureInternalFormat;
+		__texture.__memoryFormat = TextureBase.__textureFormat;
+		__textureContext = __context.__context;
 		__textureVersion = 0;
-		__texture.__uploadFromImage(__imageAssetCache);
 
-		cpp.NativeArray.setSize(__imageAssetCache.buffer.data.buffer.b, 0);
-		image = null;
+		if (__texture.__textureID != null)
+		{
+			__context.gl.deleteTexture(__texture.__textureID);
+		}
+
+		var object = new lime.graphics.opengl.GL.GLObject(textureID);
+		object.ptr = lime._internal.backend.native.NativeCFFI.lime_gl_object_register(textureID,
+			lime.graphics.opengl.GL.GLObjectType.BUFFER, object);
+
+		__texture.__textureID = object;
+		__texture.__updateGLFramebuffer();
+
 		__surface = null;
+		image = null;
 		readable = false;
 	}
 	#end
