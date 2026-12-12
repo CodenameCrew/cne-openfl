@@ -3875,11 +3875,12 @@ class Stage extends DisplayObjectContainer #if lime implements IModule #end
 		if (value == null)
 		{
 			__transparent = true;
-			value = 0x000000;
+			value = 0;
 		}
 		else
 		{
 			__transparent = false;
+			value = (0xFF << 24) | (value & 0xFFFFFF);
 		}
 
 		if (__color != value)
@@ -3893,7 +3894,6 @@ class Stage extends DisplayObjectContainer #if lime implements IModule #end
 			__colorSplit[2] = b / 0xFF;
 			__colorString = "#" + StringTools.hex(value & 0xFFFFFF, 6);
 			__renderDirty = true;
-			__color = (0xFF << 24) | (value & 0xFFFFFF);
 		}
 
 		return value;
