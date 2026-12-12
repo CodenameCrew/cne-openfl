@@ -3567,28 +3567,34 @@ class BitmapData implements IBitmapDrawable
 		#if lime
 
 		#if (cpp && lime_cffi && !macro)
-		if (hardware && Lib.current.stage != null && BitmapDataUtil.context3D != null)
+		if (hardware)
 		{
-			var data = lime._internal.backend.native.NativeCFFI.lime_texture_load_bytes(bytes, TextureBase.__supportsBGRA ?
-				lime.graphics.PixelFormat.BGRA32 : lime.graphics.PixelFormat.RGBA32, rawAlpha, TextureBase.__textureInternalFormat,
-				TextureBase.__textureFormat);
-
-			if (data != null)
+			var context = BitmapDataUtil.context3D;
+			if (context != null)
 			{
-				__fromNativeTextureLoad(data.texture, data.width, data.height);
-				return true;
+				var texture = context.createRectangleTexture(0, 0, BGRA, false);
+				context.__bindGLTexture2D(texture.__textureID);
+
+				var data = lime._internal.backend.native.NativeCFFI.lime_texture_load_bytes(bytes, TextureBase.__supportsBGRA ?
+					lime.graphics.PixelFormat.BGRA32 : lime.graphics.PixelFormat.RGBA32, rawAlpha, TextureBase.__textureInternalFormat,
+					TextureBase.__textureFormat);
+
+				context.__bindGLTexture2D(null);
+
+				if (data != null)
+				{
+					__gotNativeTextureLoad(texture, data.width, data.height);
+					return true;
+				}
+				else
+				{
+					texture.dispose();
+				}
 			}
-
-			return false;
 		}
-		else
-		{
-			__fromImage(Image.fromBytes(bytes));
-			if (image == null) return false;
-			else if (rawAlpha != null) __applyAlpha(rawAlpha);
 
-			return true;
-		}
+		__fromImage(Image.fromBytes(bytes));
+		return image != null;
 		#else
 		__fromImage(Image.fromBytes(bytes));
 		if (image == null) return false;
@@ -3609,25 +3615,34 @@ class BitmapData implements IBitmapDrawable
 		#if lime
 
 		#if (cpp && lime_cffi && !macro)
-		if (hardware && Lib.current.stage != null && BitmapDataUtil.context3D != null)
+		if (hardware)
 		{
-			var data = lime._internal.backend.native.NativeCFFI.lime_texture_load_file(path, TextureBase.__supportsBGRA ?
-				lime.graphics.PixelFormat.BGRA32 : lime.graphics.PixelFormat.RGBA32, null, TextureBase.__textureInternalFormat,
-				TextureBase.__textureFormat);
-
-			if (data != null)
+			var context = BitmapDataUtil.context3D;
+			if (context != null)
 			{
-				__fromNativeTextureLoad(data.texture, data.width, data.height);
-				return true;
-			}
+				var texture = context.createRectangleTexture(0, 0, BGRA, false);
+				context.__bindGLTexture2D(texture.__textureID);
 
-			return false;
+				var data = lime._internal.backend.native.NativeCFFI.lime_texture_load_file(path, TextureBase.__supportsBGRA ?
+					lime.graphics.PixelFormat.BGRA32 : lime.graphics.PixelFormat.RGBA32, null, TextureBase.__textureInternalFormat,
+					TextureBase.__textureFormat);
+
+				context.__bindGLTexture2D(null);
+
+				if (data != null)
+				{
+					__gotNativeTextureLoad(texture, data.width, data.height);
+					return true;
+				}
+				else
+				{
+					texture.dispose();
+				}
+			}
 		}
-		else
-		{
-			__fromImage(Image.fromFile(path));
-			return image != null;
-		}
+
+		__fromImage(Image.fromFile(path));
+		return image != null;
 		#else
 		__fromImage(Image.fromFile(path));
 		if (image == null) return false;
@@ -3641,37 +3656,23 @@ class BitmapData implements IBitmapDrawable
 		#end
 	}
 
-	#if (cpp && lime_cffi && !macro)
-	@:noCompletion private inline function __fromNativeTextureLoad(textureID:Dynamic, width:Int, height:Int):Void
-	@:privateAccess
+	#if (lime && cpp && lime_cffi && !macro)
+	@:noCompletion private function __gotNativeTextureLoad(texture:TextureBase, width:Int, height:Int):Void
 	{
 		__resize(width, height);
 		__isValid = true;
-
-		__context = BitmapDataUtil.context3D;
-		__texture = __context.createRectangleTexture(width, height, BGRA, false);
-		__texture.__memoryWidth = width;
-		__texture.__memoryHeight = height;
-		__texture.__memoryInternalFormat = TextureBase.__textureInternalFormat;
-		__texture.__memoryFormat = TextureBase.__textureFormat;
-		__textureContext = __context.__context;
-		__textureVersion = 0;
-
-		if (__texture.__textureID != null)
-		{
-			__context.gl.deleteTexture(__texture.__textureID);
-		}
-
-		var object = new lime.graphics.opengl.GL.GLObject(textureID);
-		object.ptr = lime._internal.backend.native.NativeCFFI.lime_gl_object_register(textureID,
-			lime.graphics.opengl.GL.GLObjectType.BUFFER, object);
-
-		__texture.__textureID = object;
-		__texture.__updateGLFramebuffer();
-
 		__surface = null;
+
+		texture.__memoryWidth = width;
+		texture.__memoryHeight = height;
+		texture.__memoryInternalFormat = TextureBase.__textureInternalFormat;
+		texture.__memoryFormat = TextureBase.__textureFormat;
+
 		image = null;
 		readable = false;
+		__texture = texture;
+		__textureContext = (__context = texture.__context).__context;
+		__textureVersion = 0;
 	}
 	#end
 
