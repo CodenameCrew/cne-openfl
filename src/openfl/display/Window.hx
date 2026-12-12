@@ -47,7 +47,19 @@ class Window #if lime extends LimeWindow #end
 		}
 		else
 		#end
-		stage = new Stage(this, Reflect.hasField(attributes.context, "background") ? attributes.context.background : 0xFFFFFF);
+		{
+			var color:Null<Int> = null;
+			if (Reflect.hasField(attributes.context, "background"))
+			{
+				color = attributes.context.background;
+			}
+			else if (!Reflect.hasField(attributes, "transparent") || !attributes.transparent)
+			{
+				color = 0xFFFFFF;
+			}
+
+			stage = new Stage(this, color);
+		}
 
 		if (Reflect.hasField(attributes, "parameters"))
 		{

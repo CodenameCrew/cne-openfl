@@ -683,7 +683,6 @@ class DisplayObjectRenderer extends EventDispatcher
 						{
 							displayObject.__cacheBitmapData2.resize(bitmapWidth, bitmapHeight);
 						}
-						displayObject.__cacheBitmapData2.__fillRect(displayObject.__cacheBitmapData2.rect, 0, true);
 						displayObject.__cacheBitmapData2.__setUVRect(context, 0, 0, filterWidth, filterHeight);
 						bitmap2 = displayObject.__cacheBitmapData2;
 						// } else {
@@ -700,7 +699,6 @@ class DisplayObjectRenderer extends EventDispatcher
 							{
 								displayObject.__cacheBitmapData3.resize(bitmapWidth, bitmapHeight);
 							}
-							displayObject.__cacheBitmapData3.__fillRect(displayObject.__cacheBitmapData3.rect, 0, true);
 							displayObject.__cacheBitmapData3.__setUVRect(context, 0, 0, filterWidth, filterHeight);
 							bitmap3 = displayObject.__cacheBitmapData3;
 						}
