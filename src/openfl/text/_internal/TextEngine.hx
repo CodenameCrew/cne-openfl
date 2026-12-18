@@ -1,9 +1,8 @@
 package openfl.text._internal;
 
 import haxe.Timer;
-import openfl.display3D._internal.GLTexture;
-import openfl.utils._internal.Log;
 import openfl.Vector;
+import openfl.display3D._internal.GLTexture;
 import openfl.geom.Rectangle;
 import openfl.text.AntiAliasType;
 import openfl.text.Font;
@@ -13,18 +12,20 @@ import openfl.text.TextFieldAutoSize;
 import openfl.text.TextFieldType;
 import openfl.text.TextFormat;
 import openfl.text.TextFormatAlign;
+import openfl.utils._internal.Log;
 #if lime
 import lime.graphics.cairo.CairoFontFace;
 import lime.system.System;
 #end
-#if sys
+#if linux
+import sys.FileSystem;
 import sys.io.Process;
 #end
 #if (js && html5)
+import js.Browser;
 import js.html.CanvasElement;
 import js.html.CanvasRenderingContext2D;
 import js.html.Element;
-import js.Browser;
 #end
 
 @:access(openfl.text.Font)
@@ -452,26 +453,73 @@ class TextEngine
 
 			__defaultFonts.set("_typewriter", new DefaultFontSet(typewriter, typewriterBold, typewriterItalic, typewriterBoldItalic));
 			#elseif linux
-			__defaultFonts.set("_sans",
-				new DefaultFontSet(processFontList([new Process("fc-match", ["sans", "-f%{file}"]).stdout.readLine()]),
-					processFontList([new Process("fc-match", ["sans:weight=bold", "-f%{file}"]).stdout.readLine()]),
-					processFontList([new Process("fc-match", ["sans:slant=italic", "-f%{file}"]).stdout.readLine()]), processFontList([
-						new Process("fc-match", ["sans:weight=bold:slant=italic", "-f%{file}"]).stdout.readLine()
-					])));
+			var scanned:Map<String, String> = null;
+			function matchFont(pattern:String, fileNames:Array<String>):Font {
+				var font:Font = null;
+				try {
+					var proc = new Process("fc-match", [pattern, "-f%{file}"]);
+					var path = StringTools.trim(proc.stdout.readAll().toString());
+					proc.exitCode();
+					proc.close();
+					if (path != "" && FileSystem.exists(path)) font = processFontList([path]);
+				} catch (e) {}
+				if (font != null) return font;
 
-			__defaultFonts.set("_serif",
-				new DefaultFontSet(processFontList([new Process("fc-match", ["serif", "-f%{file}"]).stdout.readLine()]),
-					processFontList([new Process("fc-match", ["serif:weight=bold", "-f%{file}"]).stdout.readLine()]),
-					processFontList([new Process("fc-match", ["serif:slant=italic", "-f%{file}"]).stdout.readLine()]), processFontList([
-						new Process("fc-match", ["serif:weight=bold:slant=italic", "-f%{file}"]).stdout.readLine()
-					])));
+				if (scanned == null) {
+					scanned = new Map();
 
-			__defaultFonts.set("_typewriter",
-				new DefaultFontSet(processFontList([new Process("fc-match", ["mono", "-f%{file}"]).stdout.readLine()]),
-					processFontList([new Process("fc-match", ["mono:weight=bold", "-f%{file}"]).stdout.readLine()]),
-					processFontList([new Process("fc-match", ["mono:slant=italic", "-f%{file}"]).stdout.readLine()]), processFontList([
-						new Process("fc-match", ["mono:weight=bold:slant=italic", "-f%{file}"]).stdout.readLine()
-					])));
+					var dirs:Array<String> = ["/usr/share/fonts", "/usr/local/share/fonts"];
+					var home = Sys.getEnv("HOME");
+					if (home != null) {
+						dirs.push(home + "/.local/share/fonts");
+						dirs.push(home + "/.fonts");
+					}
+					var xdg = Sys.getEnv("XDG_DATA_DIRS");
+					if (xdg != null) for (d in xdg.split(":")) if (d != "" && !dirs.contains(d + "/fonts")) dirs.push(d + "/fonts");
+
+					function walk(dir:String, depth:Int) {
+						if (depth > 4 || !FileSystem.exists(dir) || !FileSystem.isDirectory(dir)) return;  // lets avoid walking too much in case, wouldnt want to make the program freeze  - Nex
+						var entries:Array<String> = null;
+						try entries = FileSystem.readDirectory(dir) catch (e) { return; }  // in case it fails due to perms, which might be something common when scanning these type of dirs  - Nex
+						for (name in entries) {
+							var full = dir + "/" + name;
+							if (FileSystem.isDirectory(full)) walk(full, depth + 1);
+							else {
+								var lower = name.toLowerCase();  // lowercase in case distros have mismatched capital letters (better making sure)  - Nex
+								if (!scanned.exists(lower)) scanned.set(lower, full);
+							}
+						}
+					}
+					for (d in dirs) try walk(d, 0) catch (e) {}
+				}
+
+				for (name in fileNames) {
+					var path = scanned.get(name.toLowerCase());
+					if (path != null && (font = processFontList([path])) != null) return font;
+				}
+				return null;
+			}
+
+			__defaultFonts.set("_sans", new DefaultFontSet(
+				matchFont("sans", ["DejaVuSans.ttf", "LiberationSans-Regular.ttf", "FreeSans.ttf"]),
+				matchFont("sans:weight=bold", ["DejaVuSans-Bold.ttf", "LiberationSans-Bold.ttf", "FreeSansBold.ttf"]),
+				matchFont("sans:slant=italic", ["DejaVuSans-Oblique.ttf", "LiberationSans-Italic.ttf", "FreeSansOblique.ttf"]),
+				matchFont("sans:weight=bold:slant=italic", ["DejaVuSans-BoldOblique.ttf", "LiberationSans-BoldItalic.ttf", "FreeSansBoldOblique.ttf"])
+			));
+
+			__defaultFonts.set("_serif", new DefaultFontSet(
+				matchFont("serif", ["DejaVuSerif.ttf", "LiberationSerif-Regular.ttf", "FreeSerif.ttf"]),
+				matchFont("serif:weight=bold", ["DejaVuSerif-Bold.ttf", "LiberationSerif-Bold.ttf", "FreeSerifBold.ttf"]),
+				matchFont("serif:slant=italic", ["DejaVuSerif-Italic.ttf", "LiberationSerif-Italic.ttf", "FreeSerifItalic.ttf"]),
+				matchFont("serif:weight=bold:slant=italic", ["DejaVuSerif-BoldItalic.ttf", "LiberationSerif-BoldItalic.ttf", "FreeSerifBoldItalic.ttf"])
+			));
+
+			__defaultFonts.set("_typewriter", new DefaultFontSet(
+				matchFont("mono", ["DejaVuSansMono.ttf", "LiberationMono-Regular.ttf", "FreeMono.ttf"]),
+				matchFont("mono:weight=bold", ["DejaVuSansMono-Bold.ttf", "LiberationMono-Bold.ttf", "FreeMonoBold.ttf"]),
+				matchFont("mono:slant=italic", ["DejaVuSansMono-Oblique.ttf", "LiberationMono-Italic.ttf", "FreeMonoOblique.ttf"]),
+				matchFont("mono:weight=bold:slant=italic", ["DejaVuSansMono-BoldOblique.ttf", "LiberationMono-BoldItalic.ttf", "FreeMonoBoldOblique.ttf"])
+			));
 			#elseif android
 			__defaultFonts.set("_sans", new DefaultFontSet(findFont(systemFontDirectory + "/DroidSans.ttf")));
 			__defaultFonts.set("_serif", new DefaultFontSet(processFontList([
