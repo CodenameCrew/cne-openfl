@@ -15,6 +15,7 @@ import openfl.display._internal.Context3DTilemap;
 import openfl.display._internal.Context3DVideo;
 import openfl.display._internal.ShaderBuffer;
 import openfl.display3D.Context3D;
+import openfl.display3D.Context3DBlendTarget;
 import openfl.display3D.Context3DClearMask;
 import openfl.geom.ColorTransform;
 import openfl.geom.Matrix;
@@ -28,6 +29,7 @@ import openfl.utils.ObjectPool;
 @:access(lime.graphics.GLRenderContext)
 @:access(openfl.display._internal.ShaderBuffer)
 @:access(openfl.display3D.Context3D)
+@:access(openfl.display3D._internal.Context3DState)
 @:access(openfl.display.BitmapData)
 @:access(openfl.display.DisplayObject)
 @:access(openfl.display.Graphics)
@@ -63,6 +65,7 @@ class OpenGLRenderer extends DisplayObjectRenderer
 	@:noCompletion private static var __hasColorTransformValue:Array<Bool> = [false];
 	@:noCompletion private static var __scissorRectangle:Rectangle = new Rectangle();
 	@:noCompletion private static var __textureSizeValue:Array<Float> = [0, 0];
+	@:noCompletion private static var __shaderBlendModeValue:Int = 0;
 
 	/**
 		The current OpenGL render context
@@ -71,6 +74,12 @@ class OpenGLRenderer extends DisplayObjectRenderer
 
 	@:noCompletion private var __context3D:Context3D;
 	@:noCompletion private var __clipRects:Array<Rectangle>;
+	@:noCompletion private var __blendRenderTargetBitmap:BitmapData;
+	@:noCompletion private var __blendTransform:Array<Float> = [0, 0, 0, 0];
+	@:noCompletion private var __blendBackBufferBitmap:BitmapData;
+	@:noCompletion private var __blendSource:BitmapData;
+	@:noCompletion private var __blendSourceMerge:BitmapData;
+	@:noCompletion private var __blendTransformMerge:Array<Float> = [0, 0, 0, 0];
 	@:noCompletion private var __currentDisplayShader:Shader;
 	@:noCompletion private var __currentGraphicsShader:Shader;
 	@:noCompletion private var __currentRenderTarget:BitmapData;
@@ -94,6 +103,7 @@ class OpenGLRenderer extends DisplayObjectRenderer
 	@SuppressWarnings("checkstyle:Dynamic") @:noCompletion private var __projection:#if lime Matrix4 #else Dynamic #end;
 	@SuppressWarnings("checkstyle:Dynamic") @:noCompletion private var __projectionFlipped:#if lime Matrix4 #else Dynamic #end;
 	@:noCompletion private var __scrollRectMasks:ObjectPool<Shape>;
+	@:noCompletion private var __shaderBlendMode:Null<BlendMode>;
 	@:noCompletion private var __softwareRenderer:DisplayObjectRenderer;
 	@:noCompletion private var __stencilReference:Int;
 	@:noCompletion private var __tempRect:Rectangle;
@@ -161,7 +171,7 @@ class OpenGLRenderer extends DisplayObjectRenderer
 		}
 		if (__complexBlendsSupported == null)
 		{
-			__complexBlendsSupported = exts.contains("KHR_blend_equation_advanced");
+			__complexBlendsSupported = false;//exts.contains("KHR_blend_equation_advanced");
 		}
 		if (__coherentBlendsSupported == null)
 		{
@@ -447,6 +457,8 @@ class OpenGLRenderer extends DisplayObjectRenderer
 	**/
 	public function updateShader():Void
 	{
+		if (__currentShaderBuffer == null) applyShaderBlend();
+
 		if (__currentShader != null)
 		{
 			if (__currentShader.__position != null) __currentShader.__position.__useArray = true;
@@ -528,6 +540,9 @@ class OpenGLRenderer extends DisplayObjectRenderer
 
 			if (__currentShader.__texture != null) __currentShader.__texture.input = null;
 			if (__currentShader.__textureSize != null) __currentShader.__textureSize.value = null;
+			if (__currentShader.__blendBitmap != null) __currentShader.__blendBitmap.input = null;
+			if (__currentShader.__blendBitmapTransform != null) __currentShader.__blendBitmapTransform.value = null;
+			if (__currentShader.__blendMode != null) __currentShader.__blendMode.value = null;
 			if (__currentShader.__hasColorTransform != null) __currentShader.__hasColorTransform.value = null;
 			if (__currentShader.__position != null) __currentShader.__position.value = null;
 			if (__currentShader.__matrix != null) __currentShader.__matrix.value = null;
@@ -831,6 +846,7 @@ class OpenGLRenderer extends DisplayObjectRenderer
 		__context3D.setScissorRectangle(null);
 
 		__blendMode = null;
+		__shaderBlendMode = null;
 		__setBlendMode(NORMAL);
 
 		if (__defaultRenderTarget == null)
@@ -1102,11 +1118,208 @@ class OpenGLRenderer extends DisplayObjectRenderer
 		}
 	}
 
+	@:noCompletion private static function __requiresShaderBlend(value:BlendMode, blendTarget:Context3DBlendTarget = null):Bool
+	{
+		// Blending against a target that isn't the current render target MUST use a shader blend
+		final readsOtherTarget = switch (blendTarget)
+		{
+			case null, BlendRenderTarget: false;
+			default: true;
+		}
+
+		return switch (value)
+		{
+			case INVERT: true;
+			case LIGHTEN: readsOtherTarget || !__blendMinMaxSupported;
+			case DARKEN, DIFFERENCE, HARDLIGHT, OVERLAY, COLORDODGE, COLORBURN, SOFTLIGHT, EXCLUSION, HUE, SATURATION, COLOR, LUMINOSITY: readsOtherTarget || !__complexBlendsSupported;
+			case ADD, MULTIPLY, SCREEN, SUBTRACT: readsOtherTarget;
+			default: false;
+		}
+	}
+
+	@:noCompletion private function __getBlendTarget():Context3DBlendTarget
+	{
+		if (__currentShader == null || __currentShader.__blendBitmap == null) return BlendRenderTarget;
+		if (__currentShaderBuffer != null) return __currentShaderBuffer.blendTarget ?? BlendRenderTarget;
+
+		final input = __currentShader.__bitmap != null ? __currentShader.__bitmap : __currentShader.__texture;
+
+		return input != null ? input.blendTarget ?? BlendRenderTarget : BlendRenderTarget;
+	}
+
+	@:noCompletion private function applyShaderBlend():Void
+	{
+		if (__shaderBlendMode == null && __blendMode != null && __requiresShaderBlend(__blendMode, __getBlendTarget()))
+		{
+			__shaderBlendMode = __blendMode;
+			__shaderBlendModeValue = __shaderBlendMode == null ? 0 : (cast __shaderBlendMode : Int) + 1;
+			__context3D.setBlendFactors(ONE, ONE_MINUS_SOURCE_ALPHA);
+		}
+
+		if (__shaderBlendMode != null) __updateBlendBitmap();
+
+		if (__currentShaderBuffer != null)
+		{
+			__currentShaderBuffer.addIntOverride("openfl_BlendMode", [__shaderBlendModeValue]);
+
+			if (__shaderBlendMode != null)
+			{
+				__currentShaderBuffer.addFloatOverride("openfl_BlendBitmapTransform", __blendTransform);
+				__currentShaderBuffer.addFloatOverride("openfl_BlendBitmapMergeTransform", __blendTransformMerge);
+			}
+		}
+		else if (__currentShader != null)
+		{
+			if (__currentShader.__blendMode != null) __currentShader.__blendMode.value = [__shaderBlendModeValue];
+
+			if (__shaderBlendMode != null)
+			{
+				if (__currentShader.__blendBitmapTransform != null) __currentShader.__blendBitmapTransform.value = __blendTransform;
+				if (__currentShader.__blendBitmapMergeTransform != null) __currentShader.__blendBitmapMergeTransform.value = __blendTransformMerge;
+			}
+		}
+
+		if (__currentShader != null)
+		{
+			if (__currentShader.__blendBitmap != null) __currentShader.__blendBitmap.input = (__shaderBlendMode != null) ? __blendSource : null;
+			if (__currentShader.__blendBitmapMerge != null) __currentShader.__blendBitmapMerge.input = (__shaderBlendMode != null) ? __blendSourceMerge : null;
+		}
+	}
+
+	@:noCompletion private inline function __setBlendTransformMerge(scaleX:Float, scaleY:Float, offsetX:Float, offsetY:Float):Void
+	{
+		__blendTransformMerge[0] = offsetX;
+		__blendTransformMerge[1] = offsetY;
+		__blendTransformMerge[2] = scaleX;
+		__blendTransformMerge[3] = scaleY;
+	}
+
+	@:noCompletion private inline function __setBlendTransform(scaleX:Float, scaleY:Float, offsetX:Float, offsetY:Float):Void
+	{
+		__blendTransform[0] = offsetX;
+		__blendTransform[1] = offsetY;
+		__blendTransform[2] = scaleX;
+		__blendTransform[3] = scaleY;
+	}
+
+	@:noCompletion private function __updateBlendBitmap():Void
+	{
+		final width = __width;
+		final height = __height;
+		final blendTarget = __getBlendTarget();
+
+		if (width <= 0 || height <= 0 || blendTarget == null)
+		{
+			__shaderBlendMode = null;
+			return;
+		}
+
+		switch (blendTarget)
+		{
+			case BlendCustomTarget(bitmap):
+				if (bitmap == null)
+				{
+					__shaderBlendMode = null;
+					return;
+				}
+
+				if (__flipped) __setBlendTransform(1 / width, -1 / height, 0, 1);
+				else __setBlendTransform(1 / width, 1 / height, 0, 0);
+
+				__blendSourceMerge = null;
+				__setBlendTransformMerge(0, 0, 0, 0);
+				__blendSource = bitmap;
+
+			case BlendBackBuffer(viewport) | BlendMergedTarget(viewport):
+				final merging = blendTarget.match(BlendMergedTarget(_));
+				final scale = (__stage != null && !__context3D.__backBufferWantsBestResolution) ? __stage.window.scale : 1.0;
+				final backBufferWidth = Std.int(__context3D.backBufferWidth * scale);
+				final backBufferHeight = Std.int(__context3D.backBufferHeight * scale);
+
+				if (backBufferWidth <= 0 || backBufferHeight <= 0)
+				{
+					__shaderBlendMode = null;
+					return;
+				}
+
+				if (__blendBackBufferBitmap == null) __blendBackBufferBitmap = BitmapData.fromContext(__context3D, backBufferWidth, backBufferHeight);
+				else __blendBackBufferBitmap.resize(backBufferWidth, backBufferHeight);
+
+				if (!__context3D.__copyBackBuffer(__blendBackBufferBitmap.getTexture(__context3D), backBufferWidth, backBufferHeight))
+				{
+					__shaderBlendMode = null;
+					return;
+				}
+
+				if (__flipped)
+				{
+					__setBlendTransform(1 / width, 1 / height, 0, 0);
+				}
+				else if (__renderTargetTransform != null)
+				{
+					final t = __renderTargetTransform;
+					__setBlendTransform(t.a * scale / backBufferWidth, -t.d * scale / backBufferHeight, t.tx * scale / backBufferWidth,
+						1 - (t.ty * scale / backBufferHeight));
+				}
+				else
+				{
+					final x = viewport != null ? viewport.x : 0;
+					final y = viewport != null ? viewport.y : 0;
+					final w = viewport != null ? viewport.width : backBufferWidth;
+					final h = viewport != null ? viewport.height : backBufferHeight;
+
+					__setBlendTransform(w / (width * backBufferWidth), -h / (height * backBufferHeight), x / backBufferWidth, 1 - (y / backBufferHeight));
+				}
+
+				__blendSourceMerge = null;
+				__setBlendTransformMerge(0, 0, 0, 0);
+
+				if (merging)
+				{
+					__blendSourceMerge = __blendBackBufferBitmap;
+					__setBlendTransformMerge(__blendTransform[0], __blendTransform[1], __blendTransform[2], __blendTransform[3]);
+
+					if (__blendRenderTargetBitmap == null) __blendRenderTargetBitmap = BitmapData.fromContext(__context3D, width, height);
+					else __blendRenderTargetBitmap.resize(width, height);
+
+					if (!__context3D.__copyRenderTarget(__blendRenderTargetBitmap.getTexture(__context3D), width, height))
+					{
+						__shaderBlendMode = null;
+						return;
+					}
+
+					__setBlendTransform(1 / width, 1 / height, 0, 0);
+					__blendSource = __blendRenderTargetBitmap;
+				}
+				else
+				{
+					__blendSource = __blendBackBufferBitmap;
+				}
+
+			default:
+				if (__blendRenderTargetBitmap == null) __blendRenderTargetBitmap = BitmapData.fromContext(__context3D, width, height);
+				else __blendRenderTargetBitmap.resize(width, height);
+
+				if (!__context3D.__copyRenderTarget(__blendRenderTargetBitmap.getTexture(__context3D), width, height))
+				{
+					__shaderBlendMode = null;
+					return;
+				}
+
+				__setBlendTransform(1 / width, 1 / height, 0, 0);
+				__blendSourceMerge = null;
+				__setBlendTransformMerge(0, 0, 0, 0);
+				__blendSource = __blendRenderTargetBitmap;
+		}
+	}
+
 	@:noCompletion private override function __setBlendMode(value:BlendMode):Void
 	{
 		if (__overrideBlendMode != null) value = __overrideBlendMode;
 		if (__blendMode == value && !__complexBlendsSupported) return;
+
 		__blendMode = value;
+		__shaderBlendMode = null;
 
 		if (__complexBlendsSupported)
 		{
@@ -1156,6 +1369,13 @@ class OpenGLRenderer extends DisplayObjectRenderer
 			}
 
 			if (__context3D.__usingComplexBlend) return;
+		}
+		else if (__requiresShaderBlend(value))
+		{
+			__shaderBlendMode = value;
+
+			__context3D.setBlendFactors(ONE, ONE_MINUS_SOURCE_ALPHA);
+			return;
 		}
 
 		switch (value)
@@ -1218,6 +1438,8 @@ class OpenGLRenderer extends DisplayObjectRenderer
 	{
 		setShader(shaderBuffer.shader);
 		__currentShaderBuffer = shaderBuffer;
+
+		applyShaderBlend();
 	}
 
 	@:noCompletion private function __suspendClipAndMask():Void

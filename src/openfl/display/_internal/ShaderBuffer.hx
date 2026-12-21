@@ -6,6 +6,7 @@ import openfl.display.BitmapData;
 import openfl.display.GraphicsShader;
 import openfl.display.ShaderInput;
 import openfl.display.ShaderParameter;
+import openfl.display3D.Context3DBlendTarget;
 import openfl.display3D.Context3DMipFilter;
 import openfl.display3D.Context3DTextureFilter;
 import openfl.display3D.Context3DWrapMode;
@@ -50,6 +51,8 @@ class ShaderBuffer
 	public var paramRefs_Int:Array<ShaderParameter<Int>>;
 	public var paramTypes:Array<Int>;
 	public var shader:GraphicsShader;
+	// Should this become an array?
+	public var blendTarget:Context3DBlendTarget;
 
 	public function new()
 	{
@@ -159,6 +162,9 @@ class ShaderBuffer
 		if (shader == null) return;
 
 		shader.__init();
+
+		var blendInput = shader.__bitmap != null ? shader.__bitmap : shader.__texture;
+		blendTarget = blendInput != null ? blendInput.blendTarget : null;
 
 		inputCount = shader.__inputBitmapData.length;
 		var input:ShaderInput<BitmapData>;

@@ -331,6 +331,11 @@ class Shader
 
 	@:noCompletion private var __alpha:ShaderParameter<Float>;
 	@:noCompletion private var __bitmap:ShaderInput<BitmapData>;
+	@:noCompletion private var __blendMode:ShaderParameter<Int>;
+	@:noCompletion private var __blendBitmap:ShaderInput<BitmapData>;
+	@:noCompletion private var __blendBitmapTransform:ShaderParameter<Float>;
+	@:noCompletion private var __blendBitmapMerge:ShaderInput<BitmapData>;
+	@:noCompletion private var __blendBitmapMergeTransform:ShaderParameter<Float>;
 	@:noCompletion private var __cacheProgramId:String;
 	@:noCompletion private var __colorMultiplier:ShaderParameter<Float>;
 	@:noCompletion private var __colorOffset:ShaderParameter<Float>;
@@ -927,6 +932,8 @@ class Shader
 			switch (name) {
 				case "openfl_Texture": __texture = input;
 				case "bitmap": __bitmap = input;
+				case "openfl_BlendBitmap": __blendBitmap = input;
+				case "openfl_BlendBitmapMerge": __blendBitmapMerge = input;
 				default:
 			}
 
@@ -973,6 +980,11 @@ class Shader
 					parameter.__isUniform = isUniform;
 					parameter.__length = length;
 
+					if (name == "openfl_BlendMode")
+					{
+						__blendMode = parameter;
+					}
+
 					if (__paramInt != null)
 					{
 						if ((parameter.index = location) == -1) __paramInt.remove(parameter);
@@ -1000,6 +1012,8 @@ class Shader
 						case "openfl_Position": __position = parameter;
 						case "openfl_TextureCoord": __textureCoord = parameter;
 						case "openfl_TextureSize": __textureSize = parameter;
+						case "openfl_BlendBitmapTransform": __blendBitmapTransform = parameter;
+						case "openfl_BlendBitmapMergeTransform": __blendBitmapMergeTransform = parameter;
 						default:
 					}
 
@@ -1111,10 +1125,23 @@ class Shader
 			inputMipFilter = shaderBuffer.inputMipFilter[i];
 			inputWrap = shaderBuffer.inputWrap[i];
 
-			if (inputData != null) {
+			if (inputData != null)
+			{
 				input.__updateGL(__context, textureCount, inputData, inputFilter, inputMipFilter, inputWrap);
-				textureCount++;
 			}
+			else
+			{
+				if (input == __blendBitmap || input == __blendBitmapMerge)
+				{
+					input.__updateGL(__context, textureCount, input.input, inputFilter, inputMipFilter, inputWrap);
+				}
+				else
+				{
+					__context.setTextureAt(textureCount, null);
+				}
+			}
+
+			textureCount++;
 		}
 
 		var gl = __context.gl;

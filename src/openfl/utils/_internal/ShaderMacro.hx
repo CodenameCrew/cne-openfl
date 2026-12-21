@@ -14,6 +14,9 @@ class ShaderMacro
 	public static function build():Array<Field> {
 		var fields = Context.getBuildFields();
 
+		var fragmentPragmaOverrides = new Map<String, Bool>(), vertexPragmaOverrides = new Map<String, Bool>();
+		var fragmentExtensionOverride = false, vertexExtensionOverride = false;
+
 		var glFragmentPragmas:Map<String, String> = [], glVertexPragmas:Map<String, String> = [];
 		function addPragma(pragmas:Map<String, String>, key:String, value:String) {
 			if (pragmas.exists(key)) pragmas.set(key, value + '\n' + pragmas.get(key));
@@ -31,7 +34,6 @@ class ShaderMacro
 		}
 
 		var glFragmentSource:String = null, glVertexSource:String = null, glVersion:String = null;
-		var nextFragmentDontOverride = false, nextVertexDontOverride = false;
 		var prefixFragment = "glFragment", prefixVertex = "glVertex", name:String;
 		var fieldNames = new Map<String, Bool>();
 
@@ -40,8 +42,11 @@ class ShaderMacro
 			for (meta in field.meta) {
 				if (meta.name == "param") isParam = true;
 				switch (name = meta.name.charAt(0) == ":" ? meta.name.substr(1) : meta.name) {
-					case "glFragmentDontOverride": nextFragmentDontOverride = true;
-					case "glVertexDontOverride": nextVertexDontOverride = true;
+					case "glFragmentPragmaOverride": fragmentPragmaOverrides.set(meta.params[0].getValue(), true);
+					case "glVertexPragmaOverride": vertexPragmaOverrides.set(meta.params[0].getValue(), true);
+					case "glFragmentExtensionOverride": fragmentExtensionOverride = true;
+					case "glVertexExtensionOverride": vertexExtensionOverride = true;
+
 					case "glVersion":
 						glVersion = meta.params[0].getValue();
 
@@ -79,7 +84,8 @@ class ShaderMacro
 			fieldNames.set(field.name, isParam);
 		}
 
-		var fragmentDontOverride = nextFragmentDontOverride, vertexDontOverride = nextVertexDontOverride;
+		var nextFragmentPragmaOverrides = new Map<String, Bool>(), nextVertexPragmaOverrides = new Map<String, Bool>();
+		var nextFragmentExtensionOverride = false, nextVertexExtensionOverride = false;
 
 		var pos = Context.currentPos(), localClass = Context.getLocalClass().get();
 		var superClass = localClass.superClass != null ? localClass.superClass.t.get() : null;
@@ -92,20 +98,23 @@ class ShaderMacro
 				for (meta in field.meta.get()) {
 					if (meta.name == "param") isParam = true;
 					switch (name = meta.name.charAt(0) == ":" ? meta.name.substr(1) : meta.name) {
-						case "glFragmentDontOverride": nextFragmentDontOverride = true;
-						case "glVertexDontOverride": nextVertexDontOverride = true;
+						case "glFragmentPragmaOverride": nextFragmentPragmaOverrides.set(meta.params[0].getValue(), true);
+						case "glVertexPragmaOverride": nextVertexPragmaOverrides.set(meta.params[0].getValue(), true);
+						case "glFragmentExtensionOverride": nextFragmentExtensionOverride = true;
+						case "glVertexExtensionOverride": nextVertexExtensionOverride = true;
+
 						case "glVersion":
 							if (glVersion == null) glVersion = meta.params[0].getValue();
 
 						case "glFragmentExtension":
-							if (!fragmentDontOverride) addExtension(glFragmentExtensions, meta);
+							if (!fragmentExtensionOverride) addExtension(glFragmentExtensions, meta);
 
 						case "glVertexExtension":
-							if (!vertexDontOverride) addExtension(glVertexExtensions, meta);
+							if (!vertexExtensionOverride) addExtension(glVertexExtensions, meta);
 
 						case "glExtension":
-							if (!fragmentDontOverride) addExtension(glFragmentExtensions, meta);
-							if (!vertexDontOverride) addExtension(glVertexExtensions, meta);
+							if (!fragmentExtensionOverride) addExtension(glFragmentExtensions, meta);
+							if (!vertexExtensionOverride) addExtension(glVertexExtensions, meta);
 
 						case "glFragmentSource":
 							if (glFragmentSource == null) glFragmentSource = meta.params[0].getValue();
@@ -114,25 +123,37 @@ class ShaderMacro
 							if (glVertexSource == null) glVertexSource = meta.params[0].getValue();
 
 						case "glFragmentPragma":
-							if (!fragmentDontOverride) addPragma(glFragmentPragmas, meta.params[0].getValue(), meta.params[1].getValue());
+							var name = meta.params[0].getValue();
+							if (!fragmentPragmaOverrides.get(name))
+								addPragma(glFragmentPragmas, name, meta.params[1].getValue());
 
 						case "glVertexPragma":
-							if (!vertexDontOverride) addPragma(glVertexPragmas, meta.params[0].getValue(), meta.params[1].getValue());
+							var name = meta.params[0].getValue();
+							if (!vertexPragmaOverrides.get(name))
+								addPragma(glVertexPragmas, name, meta.params[1].getValue());
 
 						default:
-							if (!fragmentDontOverride && name.substr(0, prefixFragment.length) == prefixFragment)
-								addPragma(glFragmentPragmas, name.substr(prefixFragment.length).toLowerCase(), meta.params[0].getValue());
-
-							if (!vertexDontOverride && name.substr(0, prefixVertex.length) == prefixVertex)
-								addPragma(glVertexPragmas, name.substr(prefixVertex.length).toLowerCase(), meta.params[0].getValue());
+							if (name.substr(0, prefixFragment.length) == prefixFragment) {
+								var name = name.substr(prefixFragment.length).toLowerCase();
+								if (!fragmentPragmaOverrides.get(name)) addPragma(glFragmentPragmas, name, meta.params[0].getValue());
+							}
+							else if (name.substr(0, prefixVertex.length) == prefixVertex) {
+								var name = name.substr(prefixVertex.length).toLowerCase();
+								if (!vertexPragmaOverrides.get(name)) addPragma(glVertexPragmas, name, meta.params[0].getValue());
+							}
 					}
 				}
 
 				fieldNames.set(field.name, isParam);
 			}
 
-			fragmentDontOverride = nextFragmentDontOverride;
-			vertexDontOverride = nextVertexDontOverride;
+			nextFragmentExtensionOverride = nextFragmentExtensionOverride || fragmentExtensionOverride;
+			nextVertexExtensionOverride = nextVertexExtensionOverride || vertexExtensionOverride;
+
+			for (i => v in nextFragmentPragmaOverrides) fragmentPragmaOverrides.set(i, true);
+			for (i => v in nextVertexPragmaOverrides) vertexPragmaOverrides.set(i, true);
+			nextFragmentPragmaOverrides.clear();
+			nextVertexPragmaOverrides.clear();
 
 			parent = parent.superClass != null ? parent.superClass.t.get() : null;
 		}
