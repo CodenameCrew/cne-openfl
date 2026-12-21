@@ -1,9 +1,9 @@
 package openfl.utils;
 
-import openfl.utils._internal.Log;
 import openfl.display.OpenGLRenderer;
 import openfl.display.Shader;
 import openfl.display.ShaderPrecision;
+import openfl.utils._internal.Log;
 #if lime
 import lime.graphics.opengl.GL;
 #end

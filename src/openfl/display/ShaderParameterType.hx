@@ -191,7 +191,7 @@ enum abstract ShaderParameterType(Null<Int>)
 
 	/**
 		Indicates that the shader parameter is defined as a `float2x2[...]` value,
-		equivalent to an Array of 2 2x2 matrices of Number instances in ActionScript. 
+		equivalent to an Array of 2 2x2 matrices of Number instances in ActionScript.
 	**/
 	public var MATRIX2X2V = 33;
 

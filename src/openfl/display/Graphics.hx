@@ -1,5 +1,9 @@
 package openfl.display;
 
+import lime.graphics.cairo.Cairo;
+import lime.utils.Float32Array;
+import lime.utils.UInt16Array;
+import openfl.Vector;
 import openfl.display._internal.CairoGraphics;
 import openfl.display._internal.CanvasGraphics;
 import openfl.display._internal.Context3DBuffer;
@@ -14,11 +18,7 @@ import openfl.errors.ArgumentError;
 import openfl.filters.BitmapFilter;
 import openfl.geom.Matrix;
 import openfl.geom.Rectangle;
-import lime.utils.Float32Array;
-import lime.utils.UInt16Array;
 import openfl.utils.ObjectPool;
-import openfl.Vector;
-import lime.graphics.cairo.Cairo;
 #if (js && html5)
 import js.html.CanvasElement;
 import js.html.CanvasRenderingContext2D;
@@ -107,8 +107,12 @@ import js.html.CanvasRenderingContext2D;
 	@:noCompletion private var __bitmapScaleY:Float;
 	// CNE BACKWARD COMPATIBILITY
 	@:noCompletion private var __bitmapScale(get, set):Float;
-	inline function get___bitmapScale() return __bitmapScaleX;
-	inline function set___bitmapScale(value:Float) return __bitmapScaleX = value;
+
+	inline function get___bitmapScale()
+		return __bitmapScaleX;
+
+	inline function set___bitmapScale(value:Float)
+		return __bitmapScaleX = value;
 
 	@:noCompletion private function new(owner:DisplayObject)
 	{
@@ -1679,13 +1683,15 @@ import js.html.CanvasRenderingContext2D;
 		__bitmap = null;
 
 		#if (js && html5)
-		if (__canvas != null) {
+		if (__canvas != null)
+		{
 			__canvas.width = 0;
 			__canvas.height = 0;
 			__canvas = null;
 		}
 
-		if (__context != null) {
+		if (__context != null)
+		{
 			__context.clearRect(0, 0, 0, 0);
 			__context = null;
 		}
@@ -1714,15 +1720,15 @@ import js.html.CanvasRenderingContext2D;
 		if (px > __bounds.x && py > __bounds.y && __bounds.contains(px, py))
 		{
 			/*
-			if (shapeFlag)
-			{
-				#if (js && html5)
-				return CanvasGraphics.hitTest(this, px, py);
-				#elseif (lime_cffi)
-				return CairoGraphics.hitTest(this, px, py);
-				#end
-			}
-			*/
+				if (shapeFlag)
+				{
+					#if (js && html5)
+					return CanvasGraphics.hitTest(this, px, py);
+					#elseif (lime_cffi)
+					return CairoGraphics.hitTest(this, px, py);
+					#end
+				}
+			 */
 
 			return true;
 		}

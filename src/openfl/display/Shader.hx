@@ -1,21 +1,21 @@
 package openfl.display;
 
-import openfl.display3D.Context3DWrapMode;
-import openfl.display3D.Context3DMipFilter;
-import openfl.display3D.Context3DTextureFilter;
+import lime.graphics.opengl.GL;
 import lime.graphics.opengl.GLProgram;
 import lime.graphics.opengl.GLShader;
 import lime.utils.Float32Array;
 import lime.utils.Log;
+import openfl.Lib;
 import openfl.display._internal.ShaderBuffer;
 import openfl.display3D.Context3D;
+import openfl.display3D.Context3DMipFilter;
+import openfl.display3D.Context3DTextureFilter;
+import openfl.display3D.Context3DWrapMode;
 import openfl.display3D.Program3D;
 import openfl.utils.Assets;
 import openfl.utils.BitmapDataUtil;
 import openfl.utils.ByteArray;
 import openfl.utils.GLSLSourceAssembler;
-import openfl.Lib;
-import lime.graphics.opengl.GL;
 
 /**
 	// TODO: Document GLSL Shaders

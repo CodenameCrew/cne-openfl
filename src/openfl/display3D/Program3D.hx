@@ -1,24 +1,24 @@
 package openfl.display3D;
 
 import haxe.io.Bytes;
+import lime.graphics.opengl.GL;
 import lime.graphics.opengl.GLProgram;
 import lime.graphics.opengl.GLShader;
 import lime.graphics.opengl.GLUniformLocation;
-import openfl.display3D._internal.AGALConverter;
-import openfl.display._internal.SamplerState;
 import lime.utils.ArrayBufferView;
+import lime.utils.BytePointer;
 import lime.utils.Float32Array;
 import lime.utils.Int32Array;
-import lime.utils.UInt32Array;
 import lime.utils.Log;
+import lime.utils.UInt32Array;
+import openfl.Vector;
 import openfl.display.Shader;
 import openfl.display.ShaderParameterType;
+import openfl.display._internal.SamplerState;
+import openfl.display3D._internal.AGALConverter;
 import openfl.errors.IllegalOperationError;
 import openfl.utils.ByteArray;
 import openfl.utils.GLSLSourceAssembler;
-import openfl.Vector;
-import lime.graphics.opengl.GL;
-import lime.utils.BytePointer;
 
 @:access(openfl.display3D.Context3D)
 @:access(openfl.display.ShaderInput)

@@ -63,7 +63,8 @@ gl_FragColor = color;")
 void main(void) {
 	#pragma body
 }")
-	public function new(code:ByteArray = null) {
+	public function new(code:ByteArray = null)
+	{
 		super(code);
 	}
 }

@@ -11,8 +11,8 @@ import openfl.events.Event;
 import openfl.events.EventDispatcher;
 import openfl.events.NativeWindowBoundsEvent;
 import openfl.events.NativeWindowDisplayStateEvent;
-import openfl.geom.Rectangle;
 import openfl.geom.Point;
+import openfl.geom.Rectangle;
 
 /**
 	The NativeWindow class provides an interface for creating and controlling
@@ -62,9 +62,9 @@ import openfl.geom.Point;
 	constructor has been called and before `close()` has been called. It is the
 	responsibility of the application to close its own windows.
 
-	Important: In OpenFL 9.5.1+, only the main application window supports hardware 
-	acceleration (OpenGL). Additional NativeWindow instances are currently limited 
-	to software rendering (Cairo) to ensure stability. This limitation applies only 
+	Important: In OpenFL 9.5.1+, only the main application window supports hardware
+	acceleration (OpenGL). Additional NativeWindow instances are currently limited
+	to software rendering (Cairo) to ensure stability. This limitation applies only
 	to non-AIR targets.
 **/
 @:access(openfl.desktop.NativeApplication)
@@ -178,7 +178,7 @@ class NativeWindow extends EventDispatcher
 		window from being visible, do not change the window `visible` property
 		to `true` or call `activate()` until the window changes are finished.
 
-		Note: Only the main application window supports hardware acceleration; 
+		Note: Only the main application window supports hardware acceleration;
 		additional windows are currently limited to software rendering.
 	**/
 	public function new(initOptions:NativeWindowInitOptions)

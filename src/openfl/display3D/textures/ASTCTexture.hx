@@ -1,8 +1,8 @@
 package openfl.display3D.textures;
 
+import openfl.display._internal.SamplerState;
 import openfl.display3D.Context3D;
 import openfl.display3D._internal.ASTCReader;
-import openfl.display._internal.SamplerState;
 import openfl.errors.IllegalOperationError;
 import openfl.utils.ByteArray;
 

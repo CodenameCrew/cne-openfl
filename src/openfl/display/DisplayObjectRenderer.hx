@@ -1,9 +1,13 @@
 package openfl.display;
 
-import openfl.display._internal.Context3DGraphics;
+import lime._internal.graphics.ImageCanvasUtil;
+import lime.graphics.RenderContext;
+import lime.graphics.RenderContextType;
+import lime.graphics.cairo.Cairo;
 import openfl.display.Bitmap;
 import openfl.display.DisplayObject;
 import openfl.display.Tilemap;
+import openfl.display._internal.Context3DGraphics;
 import openfl.display3D.Context3D;
 import openfl.display3D.textures.MultiBufferTexture;
 import openfl.events.EventDispatcher;
@@ -14,10 +18,6 @@ import openfl.geom.Matrix;
 import openfl.geom.Point;
 import openfl.geom.Rectangle;
 import openfl.text.TextField;
-import lime._internal.graphics.ImageCanvasUtil;
-import lime.graphics.cairo.Cairo;
-import lime.graphics.RenderContext;
-import lime.graphics.RenderContextType;
 
 @:access(openfl.display._internal.Context3DGraphics)
 @:access(lime.graphics.ImageBuffer)
@@ -361,8 +361,7 @@ class DisplayObjectRenderer extends EventDispatcher
 
 			case TEXT_FIELD:
 				var textField:TextField = cast displayObject;
-				if (textField.__filters == null && allowFramebuffer && textField.__cacheBitmap == null
-					&& !textField.__domRender) return false;
+				if (textField.__filters == null && allowFramebuffer && textField.__cacheBitmap == null && !textField.__domRender) return false;
 				if (force) textField.__renderDirty = true;
 				force = force || textField.__dirty;
 

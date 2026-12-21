@@ -2,40 +2,47 @@ package openfl.utils;
 
 #if lime
 import haxe.ds.ObjectMap;
-import lime.graphics.opengl.GL;
 import lime.graphics.Image;
 import lime.graphics.ImageBuffer;
 import lime.graphics.ImageType;
 import lime.graphics.PixelFormat;
+import lime.graphics.opengl.GL;
+import openfl.Lib;
 import openfl.display.Bitmap;
 import openfl.display.BitmapData;
 import openfl.display.DisplayObject;
 import openfl.display.Graphics;
 import openfl.display.IBitmapDrawable;
 import openfl.display.OpenGLRenderer;
-import openfl.display.Stage;
-import openfl.display.Sprite;
 import openfl.display.Shader;
-import openfl.display3D.textures.TextureBase;
+import openfl.display.Sprite;
+import openfl.display.Stage;
 import openfl.display3D.Context3D;
 import openfl.display3D.Context3DTextureFormat;
+import openfl.display3D.textures.TextureBase;
 import openfl.filters.BitmapFilter;
 import openfl.geom.ColorTransform;
-import openfl.geom.Rectangle;
-import openfl.geom.Point;
 import openfl.geom.Matrix;
+import openfl.geom.Point;
+import openfl.geom.Rectangle;
 import openfl.utils._internal.UInt8Array;
-import openfl.Lib;
 
-final class BitmapDataUtil {
+final class BitmapDataUtil
+{
 	public static var maxTextureSize(get, never):Int;
-	inline static function get_maxTextureSize() return cast GL.getParameter(GL.MAX_TEXTURE_SIZE);
+
+	inline static function get_maxTextureSize()
+		return cast GL.getParameter(GL.MAX_TEXTURE_SIZE);
 
 	public static var stage(get, never):Stage;
-	inline static function get_stage():Stage return Lib.application.currentRenderingWindow.stage ?? Lib.current.stage;
+
+	inline static function get_stage():Stage
+		return Lib.application.currentRenderingWindow.stage ?? Lib.current.stage;
 
 	public static var context3D(get, never):Context3D;
-	inline static function get_context3D():Context3D return stage.context3D;
+
+	inline static function get_context3D():Context3D
+		return stage.context3D;
 
 	public static var gfxBitmap:Bitmap;
 	public static var gfxSprite:Sprite;

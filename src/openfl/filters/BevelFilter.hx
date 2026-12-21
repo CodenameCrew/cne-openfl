@@ -1,14 +1,14 @@
 package openfl.filters;
 
 import haxe.Timer;
+import lime._internal.graphics.ImageDataUtil;
 import openfl.display.BitmapData;
 import openfl.display.DisplayObjectRenderer;
 import openfl.display.Shader;
 import openfl.display.ShaderInput;
+import openfl.filters.BitmapFilterType;
 import openfl.geom.Point;
 import openfl.geom.Rectangle;
-import openfl.filters.BitmapFilterType;
-import lime._internal.graphics.ImageDataUtil;
 
 /**
 	@see `openfl.display.DisplayObject.filters`
