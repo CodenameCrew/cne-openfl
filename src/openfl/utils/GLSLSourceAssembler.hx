@@ -555,7 +555,14 @@ class GLSLSourceAssembler
 			}
 		}
 
-		extensions.set("GL_EXT_draw_buffers", "enable");
+		if (OpenGLRenderer.__drawBuffersARB)
+		{
+			extensions.set("GL_ARB_draw_buffers", "enable");
+		}
+		else if (OpenGLRenderer.__drawBuffersEXT == null)
+		{
+			extensions.set("GL_EXT_draw_buffers", "enable");
+		}
 
 		return extensions;
 	}
