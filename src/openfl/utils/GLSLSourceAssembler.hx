@@ -541,31 +541,34 @@ class GLSLSourceAssembler
 			if (!extensions.exists(og)) extensions.set(og, behavior);
 		}
 
-		// Enable complex blend modes if supported.
-		if (OpenGLRenderer.__complexBlendsSupported && !isVertex && versionNumber >= 150)
+		if (!isVertex)
 		{
-			extensions.set("GL_KHR_blend_equation_advanced", "enable");
-
-			// This is for getting complex blend modes to work with AMD Card quirks.
-			// 'gl_SampleID' : required extension not requested: GL_ARB_sample_shading
-			if ((~/\b(?:amd\b|ati\b)/gi).match(GL.getParameter(GL.VENDOR)))
+			// Enable complex blend modes if supported.
+			if (OpenGLRenderer.__complexBlendsSupported && versionNumber >= 150)
 			{
-				if (isES) pushExtensionWithVariant("GL_OES_sample_shading", "GL_ARB_sample_shading", "enable");
-				else pushExtensionWithVariant("GL_ARB_sample_shading", "GL_OES_sample_shading", "enable");
-			}
-		}
+				extensions.set("GL_KHR_blend_equation_advanced", "enable");
 
-		if (OpenGLRenderer.__drawBuffersEXT)
-		{
-			extensions.set("GL_EXT_draw_buffers", "enable");
-		}
-		else if (OpenGLRenderer.__drawBuffersARB)
-		{
-			extensions.set("GL_ARB_draw_buffers", "enable");
-		}
-		else if (OpenGLRenderer.__drawBuffersWEBGL)
-		{
-			extensions.set("GL_WEBGL_draw_buffers", "enable");
+				// This is for getting complex blend modes to work with AMD Card quirks.
+				// 'gl_SampleID' : required extension not requested: GL_ARB_sample_shading
+				if ((~/\b(?:amd\b|ati\b)/gi).match(GL.getParameter(GL.VENDOR)))
+				{
+					if (isES) pushExtensionWithVariant("GL_OES_sample_shading", "GL_ARB_sample_shading", "enable");
+					else pushExtensionWithVariant("GL_ARB_sample_shading", "GL_OES_sample_shading", "enable");
+				}
+			}
+
+			if (OpenGLRenderer.__drawBuffersEXT)
+			{
+				extensions.set("GL_EXT_draw_buffers", "enable");
+			}
+			else if (OpenGLRenderer.__drawBuffersARB)
+			{
+				extensions.set("GL_ARB_draw_buffers", "enable");
+			}
+			else if (OpenGLRenderer.__drawBuffersWEBGL)
+			{
+				extensions.set("GL_WEBGL_draw_buffers", "enable");
+			}
 		}
 
 		return extensions;
