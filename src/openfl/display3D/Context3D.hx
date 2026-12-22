@@ -1452,13 +1452,19 @@ import openfl.utils.ByteArray;
 	@:dox(hide) @:noCompletion private function setBlendFactorsSeparate(sourceRGBFactor:Context3DBlendFactor, destinationRGBFactor:Context3DBlendFactor,
 			sourceAlphaFactor:Context3DBlendFactor, destinationAlphaFactor:Context3DBlendFactor):Void
 	{
+		__setBlendFactorsSeparate(sourceRGBFactor, destinationRGBFactor, sourceAlphaFactor, destinationAlphaFactor);
+
+		// TODO: Better way to handle this?
+		__setGLBlendEquation(gl.FUNC_ADD);
+	}
+
+	@:dox(hide) @:noCompletion private inline function __setBlendFactorsSeparate(sourceRGBFactor:Context3DBlendFactor, destinationRGBFactor:Context3DBlendFactor,
+			sourceAlphaFactor:Context3DBlendFactor, destinationAlphaFactor:Context3DBlendFactor):Void
+	{
 		__state.blendSourceRGBFactor = sourceRGBFactor;
 		__state.blendDestinationRGBFactor = destinationRGBFactor;
 		__state.blendSourceAlphaFactor = sourceAlphaFactor;
 		__state.blendDestinationAlphaFactor = destinationAlphaFactor;
-
-		// TODO: Better way to handle this?
-		__setGLBlendEquation(gl.FUNC_ADD);
 	}
 
 	/**
@@ -2853,12 +2859,23 @@ import openfl.utils.ByteArray;
 		}
 	}
 
-	@:noCompletion private function __setGLBlendEquation(value:Int):Void
+	@:noCompletion private function __setGLBlendEquation(mode:Int):Void
 	{
-		if (#if openfl_disable_context_cache true #else __contextState.__glBlendEquation != value #end)
+		if (#if openfl_disable_context_cache true #else __contextState.__glBlendEquationRGB != mode || __contextState.__glBlendEquationAlpha != mode #end)
 		{
-			gl.blendEquation(value);
-			__contextState.__glBlendEquation = value;
+			gl.blendEquation(mode);
+			__contextState.__glBlendEquationRGB = mode;
+			__contextState.__glBlendEquationAlpha = mode;
+		}
+	}
+
+	@:noCompletion private function __setGLBlendEquationSeparate(rgbMode:Int, alphaMode:Int):Void
+	{
+		if (#if openfl_disable_context_cache true #else __contextState.__glBlendEquationRGB != rgbMode || __contextState.__glBlendEquationAlpha != alphaMode #end)
+		{
+			gl.blendEquationSeparate(rgbMode, alphaMode);
+			__contextState.__glBlendEquationRGB = rgbMode;
+			__contextState.__glBlendEquationAlpha = alphaMode;
 		}
 	}
 

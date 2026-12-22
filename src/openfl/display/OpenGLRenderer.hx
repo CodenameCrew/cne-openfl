@@ -1168,8 +1168,8 @@ class OpenGLRenderer extends DisplayObjectRenderer
 				if (__blendMinMaxSupported)
 				{
 					// Transparency doesn't fully work with this, so it needs khronos extension version of DARKEN instead.
-					__context3D.setBlendFactors(ONE, ONE);
-					__context3D.__setGLBlendEquation(0x8007); // GL_MIN
+					__context3D.__setBlendFactorsSeparate(ONE, ONE, ZERO, ONE);
+					__context3D.__setGLBlendEquationSeparate(gl.MIN, gl.FUNC_ADD);
 				}
 				else
 				{
@@ -1183,8 +1183,8 @@ class OpenGLRenderer extends DisplayObjectRenderer
 			case LIGHTEN:
 				if (__blendMinMaxSupported)
 				{
-					__context3D.setBlendFactors(ONE, ONE);
-					__context3D.__setGLBlendEquation(0x8008); // GL_MAX
+					__context3D.__setBlendFactorsSeparate(ONE, ONE, ZERO, ONE);
+					__context3D.__setGLBlendEquationSeparate(gl.MAX, gl.FUNC_ADD);
 				}
 				else
 				{
@@ -1196,8 +1196,8 @@ class OpenGLRenderer extends DisplayObjectRenderer
 			case SCREEN:
 				__context3D.setBlendFactors(ONE, ONE_MINUS_SOURCE_COLOR);
 			case SUBTRACT:
-				__context3D.setBlendFactors(ONE, ONE);
-				__context3D.__setGLBlendEquation(0x800B); // GL_FUNC_REVERSE_SUBTRACT
+				__context3D.__setBlendFactorsSeparate(SOURCE_ALPHA, ONE, ZERO, ONE);
+				__context3D.__setGLBlendEquationSeparate(gl.FUNC_REVERSE_SUBTRACT, gl.FUNC_ADD);
 			default:
 				__context3D.setBlendFactors(ONE, ONE_MINUS_SOURCE_ALPHA);
 		}

@@ -69,7 +69,8 @@ class Context3DState
 	@:noCompletion private var __enableGLScissorTest:Bool;
 	@:noCompletion private var __enableGLStencilTest:Bool;
 	@:noCompletion private var __frontFaceGLCCW:Bool;
-	@:noCompletion private var __glBlendEquation:Int;
+	@:noCompletion private var __glBlendEquationRGB:Int;
+	@:noCompletion private var __glBlendEquationAlpha:Int;
 	@:noCompletion private var __primaryGLFramebuffer:GLFramebuffer;
 	@:noCompletion private var __rttDepthGLRenderbuffer:GLRenderbuffer;
 	@:noCompletion private var __rttGLFramebuffer:GLFramebuffer;
@@ -102,7 +103,8 @@ class Context3DState
 		stencilWriteMask = 0xFF;
 		textures = new Array();
 		__frontFaceGLCCW = true;
-		__glBlendEquation = GL.FUNC_ADD;
+		__glBlendEquationRGB = GL.FUNC_ADD;
+		__glBlendEquationAlpha = GL.FUNC_ADD;
 		__currentGLActiveTexture = 0;
 		__currentGLTexture2DPerUnit = new Array();
 		__currentGLViewportX = 0;
