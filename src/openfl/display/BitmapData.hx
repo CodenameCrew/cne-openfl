@@ -958,7 +958,7 @@ class BitmapData implements IBitmapDrawable
 				__renderer.__pushMaskRect(clipRect, clipMatrix);
 			}
 
-			__drawGL(source, __renderer);
+			__drawGL(source, __renderer, false);
 
 			if (clipRect != null)
 			{

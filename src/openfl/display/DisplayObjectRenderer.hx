@@ -761,11 +761,10 @@ class DisplayObjectRenderer extends EventDispatcher
 						displayObject.__cacheBitmapData.__textureVersion = displayObject.__cacheBitmapData.image.version
 						+ 1;
 
-					var hasBuffers = displayObject.__cacheBitmapData.__extraBufferFormats != null
-						&& displayObject.__cacheBitmapData.__extraBufferFormats.length > 0;
-					displayObject.__cacheBitmapData.__drawGL(displayObject, childRenderer, !hasBuffers);
+					displayObject.__cacheBitmapData.__drawGL(displayObject, childRenderer, false);
 
-					if (hasBuffers) __updateBufferFilters(displayObject, childRenderer, filterWidth, filterHeight);
+					if (displayObject.__cacheBitmapData.__extraBufferFormats != null && displayObject.__cacheBitmapData.__extraBufferFormats.length > 0)
+						__updateBufferFilters(displayObject, childRenderer, filterWidth, filterHeight);
 
 					if (hasFilters)
 					{
