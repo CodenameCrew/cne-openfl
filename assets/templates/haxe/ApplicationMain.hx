@@ -12,7 +12,15 @@ import haxe.macro.Expr;
 @:access(openfl.display.Stage)
 @:access(openfl.events.UncaughtErrorEvents)
 #if (static_link || ios)
-@:cppFileCode("\nextern \"C\" int lime_register_prims ();\n::foreach ndlls::::if (registerStatics)::extern \"C\" int ::nameSafe::_register_prims ();::end::::end::")
+@:cppFileCode("\n::foreach ndlls::::if (registerStatics)::extern \"C\" int ::nameSafe::_register_prims ();::end::::end::")
+#end
+#if debug
+@:buildXml('
+<target id="haxe">
+	<flag value="/STACK:8388608"/>
+	<flag value="-Wl,--stack,8388608"/>
+</target>
+')
 #end
 class ApplicationMain
 {
@@ -20,7 +28,6 @@ class ApplicationMain
 	public static function main()
 	{
 		#if (static_link || ios)
-		untyped __cpp__("lime_register_prims ()");
 		::foreach ndlls::::if (registerStatics)::untyped __cpp__("::nameSafe::_register_prims ()");::end::::end::
 		#end
 
@@ -49,38 +56,40 @@ class ApplicationMain
 		var app = new openfl.display.Application(appMeta);
 
 		::foreach windows::
-		var attributes:lime.ui.WindowAttributes = {
-			allowHighDPI: ::allowHighDPI::,
-			alwaysOnTop: ::alwaysOnTop::,
-			transparent: ::transparent::,
-			borderless: ::borderless::,
-			element: null,
-			frameRate: ::fps::,
-			#if !web
-			fullscreen: ::fullscreen::,
-			#end
-			height: ::height::,
-			hidden: ::hidden::,
-			maximized: ::maximized::,
-			minimized: ::minimized::,
-			parameters: ::parameters::,
-			resizable: ::resizable::,
-			title: "::title::",
-			width: ::width::,
-			x: ::x::,
-			y: ::y::,
-		};
+		var attributes:lime.ui.WindowAttributes =
+			{
+				allowHighDPI: ::allowHighDPI::,
+				alwaysOnTop: ::alwaysOnTop::,
+				transparent: ::transparent::,
+				borderless: ::borderless::,
+				element: null,
+				frameRate: ::fps::,
+				#if !web
+				fullscreen: ::fullscreen::,
+				#end
+				height: ::height::,
+				hidden: ::hidden::,
+				maximized: ::maximized::,
+				minimized: ::minimized::,
+				parameters: ::parameters::,
+				resizable: ::resizable::,
+				title: "::title::",
+				width: ::width::,
+				x: ::x::,
+				y: ::y::,
+			};
 
-		attributes.context = {
-			antialiasing: ::antialiasing::,
-			background: ::background::,
-			colorDepth: ::colorDepth::,
-			depth: ::depthBuffer::,
-			hardware: ::hardware::,
-			stencil: ::stencilBuffer::,
-			type: null,
-			vsync: ::vsync::
-		};
+		attributes.context =
+			{
+				antialiasing: ::antialiasing::,
+				background: ::background::,
+				colorDepth: ::colorDepth::,
+				depth: ::depthBuffer::,
+				hardware: ::hardware::,
+				stencil: ::stencilBuffer::,
+				type: null,
+				vsync: ::vsync::
+			};
 
 		if (app.window == null)
 		{
