@@ -495,7 +495,7 @@ class GLSLSourceAssembler
 
 		if (!isVertex
 			&& OpenGLRenderer.__complexBlendsSupported
-			&& versionNumber >= 150
+			&& versionNumber >= 140
 			&& (source == null || !(~/\blayout\s*\(blend_support_\w+\)\s+out\s*;/g).match(source)))
 		{
 			var behavior = extensions.get("GL_KHR_blend_equation_advanced");
@@ -544,7 +544,7 @@ class GLSLSourceAssembler
 		if (!isVertex)
 		{
 			// Enable complex blend modes if supported.
-			if (OpenGLRenderer.__complexBlendsSupported && versionNumber >= 150)
+			if (OpenGLRenderer.__complexBlendsSupported && versionNumber >= 140)
 			{
 				extensions.set("GL_KHR_blend_equation_advanced", "enable");
 
@@ -611,7 +611,7 @@ class GLSLSourceAssembler
 		else
 		{
 			if (versionNumber <= 100) dataVersion.versionNumber = 120;
-			else if (versionNumber <= 300) dataVersion.versionNumber = 300;
+			else if (versionNumber <= 300) dataVersion.versionNumber = 330;
 			else if (versionNumber <= 310) dataVersion.versionNumber = 430;
 			else dataVersion.versionNumber = 450;
 		}
