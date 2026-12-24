@@ -169,7 +169,16 @@ class OpenGLRenderer extends DisplayObjectRenderer
 
 			if (__coherentBlendsSupported)
 			{
-				gl.enable(0x9285); // GL_BLEND_ADVANCED_COHERENT_KHR
+				// I do not trust AMD at all, in recent amd update someone reported, blend modes breaks
+				// And force setting this to false fixes this...
+				if ((~/\b(?:amd\b|ati\b)/gi).match(gl.getParameter(gl.VENDOR)))
+				{
+					__coherentBlendsSupported = false;
+				}
+				else
+				{
+					gl.enable(0x9285); // GL_BLEND_ADVANCED_COHERENT_KHR
+				}
 			}
 		}
 		if (__standardDerivativesSupported == null)
