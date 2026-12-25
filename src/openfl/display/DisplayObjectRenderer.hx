@@ -768,6 +768,7 @@ class DisplayObjectRenderer extends EventDispatcher
 
 					if (hasFilters)
 					{
+						var needSecondBitmapData = true;
 						var needCopyOfOriginal = false;
 
 						for (filter in displayObject.__filters)
@@ -821,40 +822,43 @@ class DisplayObjectRenderer extends EventDispatcher
 						childRenderer.__worldTransform.identity();
 						childRenderer.__worldColorTransform.__identity();
 
+						// var sourceRect = bitmap.rect;
+						// if (__tempPoint == null) __tempPoint = new Point ();
+						// var destPoint = __tempPoint;
 						var shader:Shader;
+						var cacheBitmap:BitmapData;
 
 						for (filter in displayObject.__filters)
 						{
+							if (filter.__preserveObject)
+							{
+								childRenderer.__setRenderTarget(bitmap3);
+								childRenderer.__renderFilterPass(bitmap, childRenderer.__defaultDisplayShader, filter.__smooth);
+							}
+
 							for (i in 0...filter.__numShaderPasses)
 							{
-								shader = filter.__initShader(childRenderer, i, filter.__preserveObject ? bitmap : null);
+								shader = filter.__initShader(childRenderer, i, filter.__preserveObject ? bitmap3 : null);
 								childRenderer.__setBlendMode(filter.__shaderBlendMode);
 								childRenderer.__setRenderTarget(bitmap2);
 								childRenderer.__renderFilterPass(bitmap, shader, filter.__smooth);
 
-								var previous = bitmap;
+								cacheBitmap = bitmap;
 								bitmap = bitmap2;
-
-								if (filter.__preserveObject && i == 0)
-								{
-									bitmap2 = bitmap3;
-									bitmap3 = previous;
-								}
-								else
-								{
-									bitmap2 = previous;
-								}
+								bitmap2 = cacheBitmap;
 							}
 
 							filter.__renderDirty = false;
 						}
 
-						// Keep all three references distinct after rotating
-						displayObject.__cacheBitmapData = bitmap;
-						displayObject.__cacheBitmapData2 = bitmap2;
-						if (needCopyOfOriginal) displayObject.__cacheBitmapData3 = bitmap3;
+						if (displayObject.__cacheBitmapData != bitmap)
+						{
+							cacheBitmap = displayObject.__cacheBitmapData;
+							displayObject.__cacheBitmapData = bitmap;
+							displayObject.__cacheBitmapData2 = cacheBitmap;
+						}
 
-						displayObject.__cacheBitmap.__bitmapData = bitmap;
+						displayObject.__cacheBitmap.__bitmapData = displayObject.__cacheBitmapData;
 					}
 
 					parentRenderer.__blendMode = NORMAL;
