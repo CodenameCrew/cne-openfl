@@ -1047,8 +1047,8 @@ class OpenGLRenderer extends DisplayObjectRenderer
 		__displayWidth = (__defaultRenderTarget == null) ? width : __defaultRenderTarget.width;
 		__displayHeight = (__defaultRenderTarget == null) ? height : __defaultRenderTarget.height;
 
-		__projection.createOrtho(0, __displayWidth + __offsetX * 2, 0, __displayHeight + __offsetY * 2, -1000, 1000);
-		__projectionFlipped.createOrtho(0, __displayWidth + __offsetX * 2, __displayHeight + __offsetY * 2, 0, -1000, 1000);
+		__projection.createOrtho(0, __displayWidth, 0, __displayHeight, -1000, 1000);
+		__projectionFlipped.createOrtho(0, __displayWidth, __displayHeight, 0, -1000, 1000);
 	}
 
 	@:noCompletion private function __resumeClipAndMask(childRenderer:OpenGLRenderer):Void
