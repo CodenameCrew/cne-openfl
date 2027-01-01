@@ -495,7 +495,7 @@ class GLSLSourceAssembler
 
 		if (!isVertex
 			&& OpenGLRenderer.__complexBlendsSupported
-			&& versionNumber >= 140
+			&& versionNumber >= 150
 			&& (source == null || !(~/\blayout\s*\(blend_support_\w+\)\s+out\s*;/g).match(source)))
 		{
 			var behavior = extensions.get("GL_KHR_blend_equation_advanced");
